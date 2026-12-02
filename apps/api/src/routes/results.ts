@@ -16,7 +16,8 @@ import { and, desc, eq, gte, lte } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { z } from "zod";
 import type { Db } from "../db/client.js";
-import { grants, results } from "../db/schema.js";
+import { results } from "../db/schema.js";
+import { actorOf } from "../lib/access.js";
 import type { AppEnv } from "../lib/env.js";
 import { forbidden, HttpError, notFound } from "../lib/errors.js";
 import { requireAuth } from "./auth.js";
@@ -25,15 +26,6 @@ import { loadSurvey } from "./surveys.js";
 /** Most results analytics reads in one go. Enough for a dev build; move to SQL aggregation before large customers. */
 const MAX_ROWS = 50_000;
 const MASK = "•••";
-
-async function actorOf(db: Db, session: NonNullable<AppEnv["Variables"]["session"]>): Promise<Actor> {
-  if (session.user.role === "owner") return { role: "owner", grants: [] };
-  const rows = await db.select().from(grants).where(eq(grants.userId, session.user.id));
-  return {
-    role: "employee",
-    grants: rows.map((g) => ({ resourceType: g.resourceType, resourceId: g.resourceId ?? "ALL", permissions: g.permissions as Permission[] })),
-  };
-}
 
 async function guard(c: Context<AppEnv>, permission: Permission) {
   const s = c.get("session")!;

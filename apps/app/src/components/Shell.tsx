@@ -41,6 +41,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { langFromPath } from "@/i18n";
 import { meQuery, useSignOut } from "@/lib/auth";
+import { unreadCountQuery } from "@/lib/complaints";
 import { NAV, NAV_GROUPS } from "@/lib/nav";
 
 /** Prefix a dashboard path with /en when the UI is in English. */
@@ -176,6 +177,7 @@ function Topbar() {
   const { t } = useTranslation();
   const { bare, to, switchTo } = useLocalePath();
   const current = NAV.find((n) => bare.startsWith(n.path));
+  const { data: unread } = useQuery(unreadCountQuery);
 
   return (
     <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur md:px-6">
@@ -208,8 +210,13 @@ function Topbar() {
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" size="icon" asChild aria-label={t("header.notifications")}>
-              <Link to={to("/notifications")}>
+              <Link to={to("/notifications")} className="relative">
                 <Bell />
+                {!!unread?.count && (
+                  <span className="absolute -end-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] leading-4 font-bold text-white tabular-nums">
+                    {unread.count > 99 ? "99+" : unread.count}
+                  </span>
+                )}
               </Link>
             </Button>
           </TooltipTrigger>

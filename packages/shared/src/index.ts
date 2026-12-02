@@ -6,3 +6,4 @@ export * from "./permissions.js";
 export * from "./errors.js";
 export * from "./survey.js";
 export * from "./analytics.js";
+export * from "./complaints.js";

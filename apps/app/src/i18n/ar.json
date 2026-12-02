@@ -613,5 +613,63 @@
       "passives": "محايدون",
       "detractors": "منتقدون"
     }
+  },
+  "complaints": {
+    "subtitle": "تابع شكاوى العملاء من فتحها حتى حلها. اسحب البطاقة بين الأعمدة لتغيير حالتها.",
+    "auto": "تلقائية",
+    "unassigned": "غير مسندة",
+    "emptyColumn": "لا شكاوى",
+    "survey": "الاستبيان",
+    "allSurveys": "كل الاستبيانات",
+    "progress": "{{done}} من {{total}} تم حلها أو إغلاقها",
+    "empty": "لا توجد شكاوى بعد",
+    "emptyHint": "تُفتح الشكوى تلقائيًا عندما يكون التقييم عند الحد الذي تحدده في إعدادات الاستبيان أو أقل، أو يدويًا من أي رد.",
+    "status": {
+      "open": "مفتوحة",
+      "pending": "معلّقة",
+      "resolved": "تم الحل",
+      "closed": "مغلقة"
+    },
+    "statusLabel": "الحالة",
+    "assignee": "المسؤول",
+    "response": "رد العميل",
+    "comments": "التعليقات",
+    "noComments": "لا تعليقات بعد",
+    "removedUser": "مستخدم محذوف",
+    "commentPlaceholder": "اكتب ما تم مع العميل أو الخطوة التالية",
+    "mention": "إشارة إلى زميل",
+    "mentioning_one": "إشارة إلى زميل",
+    "mentioning_two": "إشارة إلى زميلين",
+    "mentioning_few": "إشارة إلى {{count}} زملاء",
+    "mentioning_many": "إشارة إلى {{count}} زميلًا",
+    "mentioning_other": "إشارة إلى {{count}} زميل",
+    "send": "إرسال",
+    "activity": "سجل النشاط",
+    "events": {
+      "openedBy": "فُتحت الشكوى",
+      "openedAuto": "فُتحت تلقائيًا بسبب تقييم منخفض",
+      "status": "تغيّرت الحالة إلى {{to}}",
+      "assigned": "أُسندت إلى {{name}}",
+      "unassigned": "أُلغي الإسناد",
+      "comment": "تعليق جديد"
+    },
+    "viewComplaint": "عرض الشكوى {{pubId}}",
+    "openFromResult": "فتح شكوى من هذا الرد"
+  },
+  "notifications": {
+    "subtitle": "كل ما يخصك في حسابك في مكان واحد.",
+    "markAll": "تحديد الكل كمقروء",
+    "filters": {
+      "all": "الكل",
+      "unread": "غير مقروء",
+      "read": "مقروء"
+    },
+    "empty": "لا توجد إشعارات",
+    "emptyHint": "ستصلك هنا الشكاوى الجديدة والإشارات والإسنادات.",
+    "opened": "شكوى جديدة {{pubId}} في استبيان «{{survey}}»",
+    "openedAuto": "شكوى تلقائية {{pubId}} بسبب تقييم منخفض في «{{survey}}»",
+    "assigned": "أسند إليك {{by}} الشكوى {{pubId}}",
+    "mention": "أشار إليك {{by}} في الشكوى {{pubId}}",
+    "status": "تغيّرت حالة الشكوى {{pubId}} إلى {{to}}"
   }
 }

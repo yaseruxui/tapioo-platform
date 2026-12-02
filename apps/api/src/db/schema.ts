@@ -173,3 +173,72 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   customer: one(customers, { fields: [users.customerId], references: [customers.id] }),
   grants: many(grants),
 }));
+
+/** Phase 5: complaints (Kanban) and in-app notifications (spec §4.9, §4.14). */
+export const complaintStatus = pgEnum("complaint_status", ["open", "pending", "resolved", "closed"]);
+
+export const complaintThreads = pgTable(
+  "complaint_threads",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    pubId: text("pub_id").notNull(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+    surveyId: uuid("survey_id").notNull().references(() => surveys.id, { onDelete: "cascade" }),
+    resultId: uuid("result_id").notNull().references(() => results.id, { onDelete: "cascade" }),
+    status: complaintStatus("status").notNull().default("open"),
+    assigneeId: uuid("assignee_id").references(() => users.id, { onDelete: "set null" }),
+    /** null when opened automatically from a low score. */
+    openedBy: uuid("opened_by").references(() => users.id, { onDelete: "set null" }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("complaints_pub_idx").on(t.pubId),
+    uniqueIndex("complaints_result_idx").on(t.resultId),
+    index("complaints_customer_status_idx").on(t.customerId, t.status),
+  ],
+);
+
+export const complaintComments = pgTable(
+  "complaint_comments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    threadId: uuid("thread_id").notNull().references(() => complaintThreads.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    body: text("body").notNull(),
+    mentions: uuid("mentions").array().notNull().default([]),
+    editedAt: timestamp("edited_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("complaint_comments_thread_idx").on(t.threadId, t.createdAt)],
+);
+
+export const complaintEvents = pgTable(
+  "complaint_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    threadId: uuid("thread_id").notNull().references(() => complaintThreads.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    /** opened | status | assigned | comment */
+    type: text("type").notNull(),
+    fromValue: text("from_value"),
+    toValue: text("to_value"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("complaint_events_thread_idx").on(t.threadId, t.createdAt)],
+);
+
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    /** complaint.opened | complaint.assigned | complaint.mention | complaint.status */
+    type: text("type").notNull(),
+    payload: jsonb("payload").$type<Record<string, string | number | null>>().notNull(),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("notifications_user_idx").on(t.userId, t.createdAt)],
+);

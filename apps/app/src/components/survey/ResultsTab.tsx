@@ -1,6 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import type { SurveyQuestion } from "@tapioo/shared";
-import { ChevronLeft, ChevronRight, Download, EyeOff, Search, Star, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { AlertTriangle, ChevronLeft, ChevronRight, Download, EyeOff, Search, Star, X } from "lucide-react";
+import { FormError, useErrorText } from "@/components/form";
+import { useLocalePath } from "@/components/Shell";
+import { complaintByResultQuery, useOpenComplaint } from "@/lib/complaints";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
@@ -76,6 +80,7 @@ export function ResultDialog({ survey, result, onClose }: { survey: SurveyDetail
                 <ScoreBadge score={result.score} />
               </span>
             </div>
+            <ComplaintLink rid={result.id} />
             <ol className="space-y-3">
               {questions.map((q, i) => (
                 <li key={q.id} className="rounded-lg border p-3">
@@ -90,6 +95,35 @@ export function ResultDialog({ survey, result, onClose }: { survey: SurveyDetail
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Open a complaint from a response, or jump to the one already open. */
+function ComplaintLink({ rid }: { rid: string }) {
+  const { t } = useTranslation();
+  const { to } = useLocalePath();
+  const { data } = useQuery(complaintByResultQuery(rid));
+  const open = useOpenComplaint();
+  const errorText = useErrorText();
+  const err = errorText(open.error);
+  if (!data) return null;
+  if (data.complaint)
+    return (
+      <Button asChild variant="outline" size="sm">
+        <Link to={to(`/complaint-kanban?open=${data.complaint.id}`)}>
+          <AlertTriangle />
+          {t("complaints.viewComplaint", { pubId: data.complaint.pubId })}
+        </Link>
+      </Button>
+    );
+  return (
+    <div className="space-y-2">
+      <Button variant="outline" size="sm" disabled={open.isPending} onClick={() => open.mutate(rid)}>
+        <AlertTriangle />
+        {t("complaints.openFromResult")}
+      </Button>
+      {err && <FormError text={err.message} />}
+    </div>
   );
 }
 

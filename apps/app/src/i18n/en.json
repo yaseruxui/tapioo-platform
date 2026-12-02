@@ -577,5 +577,60 @@
       "passives": "Passives",
       "detractors": "Detractors"
     }
+  },
+  "complaints": {
+    "subtitle": "Follow customer complaints from opening to resolution. Drag a card between columns to change its status.",
+    "auto": "Automatic",
+    "unassigned": "Unassigned",
+    "emptyColumn": "No complaints",
+    "survey": "Survey",
+    "allSurveys": "All surveys",
+    "progress": "{{done}} of {{total}} resolved or closed",
+    "empty": "No complaints yet",
+    "emptyHint": "A complaint opens automatically when a rating is at or below the limit you set in the survey's settings, or manually from any response.",
+    "status": {
+      "open": "Open",
+      "pending": "Pending",
+      "resolved": "Resolved",
+      "closed": "Closed"
+    },
+    "statusLabel": "Status",
+    "assignee": "Assignee",
+    "response": "Customer's response",
+    "comments": "Comments",
+    "noComments": "No comments yet",
+    "removedUser": "Removed user",
+    "commentPlaceholder": "Write what was done with the customer or the next step",
+    "mention": "Mention a colleague",
+    "mentioning_one": "Mentioning {{count}}",
+    "mentioning_other": "Mentioning {{count}}",
+    "send": "Send",
+    "activity": "Activity",
+    "events": {
+      "openedBy": "Complaint opened",
+      "openedAuto": "Opened automatically after a low rating",
+      "status": "Status changed to {{to}}",
+      "assigned": "Assigned to {{name}}",
+      "unassigned": "Unassigned",
+      "comment": "New comment"
+    },
+    "viewComplaint": "View complaint {{pubId}}",
+    "openFromResult": "Open a complaint from this response"
+  },
+  "notifications": {
+    "subtitle": "Everything that concerns you, in one place.",
+    "markAll": "Mark all as read",
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "read": "Read"
+    },
+    "empty": "No notifications",
+    "emptyHint": "New complaints, mentions and assignments will show up here.",
+    "opened": "New complaint {{pubId}} in “{{survey}}”",
+    "openedAuto": "Automatic complaint {{pubId}} after a low rating in “{{survey}}”",
+    "assigned": "{{by}} assigned complaint {{pubId}} to you",
+    "mention": "{{by}} mentioned you in complaint {{pubId}}",
+    "status": "Complaint {{pubId}} moved to {{to}}"
   }
 }

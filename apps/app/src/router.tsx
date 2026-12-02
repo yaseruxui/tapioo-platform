@@ -9,6 +9,8 @@ import { NAV, type NavItem } from "@/lib/nav";
 import { RegisterPage, SignInPage } from "@/routes/auth-pages";
 import { BrandPage } from "@/routes/brand";
 import { EmployeesPage } from "@/routes/employees";
+import { ComplaintsPage } from "@/routes/complaints";
+import { NotificationsPage } from "@/routes/notifications";
 import { PlaceholderPage } from "@/routes/pages";
 import { PublicSurveyPage } from "@/routes/public-survey";
 import { SurveyEditorPage } from "@/routes/survey-editor";
@@ -18,6 +20,8 @@ import { SettingsPage } from "@/routes/settings";
 /** Pages that are built; every other nav item shows what its phase will add. */
 const PAGES: Partial<Record<NavItem["key"], () => React.ReactNode>> = {
   surveys: SurveysPage,
+  complaints: ComplaintsPage,
+  notifications: NotificationsPage,
   employees: EmployeesPage,
   brand: BrandPage,
   settings: SettingsPage,

@@ -50,6 +50,13 @@
       "when": 1796237997325,
       "tag": "0006_results_customer_idx",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796244250074,
+      "tag": "0007_complaints_notifications",
+      "breakpoints": true
     }
   ]
 }

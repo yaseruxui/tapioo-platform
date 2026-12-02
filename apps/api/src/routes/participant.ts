@@ -1,4 +1,4 @@
-import { checkSubmission, scoreResponse, submitBodySchema, toScoringQuestions, type AnswerValue } from "@tapioo/shared";
+import { checkSubmission, opensComplaint, scoreResponse, submitBodySchema, toScoringQuestions, type AnswerValue } from "@tapioo/shared";
 import { count, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { RateLimiter } from "../auth/rate-limit.js";
@@ -7,6 +7,7 @@ import { brandThemes, customers, results, shareLinks, surveys } from "../db/sche
 import type { AppEnv } from "../lib/env.js";
 import { HttpError, notFound } from "../lib/errors.js";
 import { DEFAULT_BRAND_COLORS } from "./account.js";
+import { openComplaint } from "./complaints.js";
 import { newPubId } from "./surveys.js";
 
 const SOURCES = new Set(["LINK", "QR", "NFC", "EMBED", "EMAIL"]);
@@ -124,7 +125,9 @@ export function participantRoutes(limiter = new RateLimiter(20, 10 * 60_000)) {
               score,
               answers,
             })
-            .returning({ pubId: results.pubId });
+            .returning();
+          // A low score opens a complaint on its own when the survey asks for it.
+          if (opensComplaint(score, content.settings.complaintThreshold)) await openComplaint(db, r!, null);
           return c.json({ ok: true, pubId: r!.pubId }, 201);
         } catch (e) {
           if (i >= 4) throw e;
