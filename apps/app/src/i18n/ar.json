@@ -45,7 +45,9 @@
     "edit": "تعديل",
     "view": "عرض",
     "delete": "حذف",
-    "clear": "مسح"
+    "clear": "مسح",
+    "optional": "اختياري",
+    "close": "إغلاق"
   },
   "surveys": {
     "subtitle": "أنشئ استبيانات، واربطها بالستاندات وروابط QR، وتابع آراء عملائك لحظة بلحظة.",
@@ -320,11 +322,7 @@
   },
   "employees": {
     "subtitle": "فريقك على تابيو، مع دور كل شخص وحالته.",
-    "invite": "دعوة موظف",
-    "inviteSoon": "الدعوة بالإيميل ستتوفر بعد ربط خدمة البريد",
     "team": "الفريق",
-    "count_one": "شخص واحد",
-    "count_other": "{{count}} أشخاص",
     "you": "أنت",
     "cols": {
       "name": "الاسم",
@@ -337,7 +335,7 @@
       "invited": "مدعو",
       "disabled": "موقوف"
     },
-    "aloneHint": "أنت الوحيد في الفريق حاليًا. عند تفعيل الدعوات يمكنك إضافة موظفين وتحديد صلاحيات كل منهم.",
+    "aloneHint": "أنت الوحيد في الفريق حاليًا. أضف موظفين وحدد صلاحيات كل منهم.",
     "permissionsTitle": "الصلاحيات",
     "permissionsDesc": "28 صلاحية في 4 أقسام، تعطيها لكل موظف على استبيانات أو استاندات محددة أو على الكل.",
     "groups": {
@@ -345,7 +343,49 @@
       "stands": "الاستاندات",
       "alerts": "التنبيهات",
       "complaints": "الشكاوى"
-    }
+    },
+    "add": "إضافة موظف",
+    "addDesc": "سننشئ للموظف كلمة مرور مؤقتة تسلّمها له بنفسك. يمكنه تغييرها من حسابه بعد الدخول.",
+    "addSubmit": "إضافة",
+    "fields": {
+      "name": "اسم الموظف",
+      "email": "البريد الإلكتروني",
+      "phone": "رقم الجوال"
+    },
+    "emailTaken": "هذا البريد مستخدم في حساب آخر",
+    "createdTitle": "تمت إضافة الموظف",
+    "createdDesc": "سلّم {{name}} بيانات الدخول التالية.",
+    "tempPassword": "كلمة المرور المؤقتة",
+    "copy": "نسخ",
+    "onceWarning": "لن تظهر كلمة المرور مرة أخرى. انسخها الآن.",
+    "done": "تم",
+    "editGrants": "الصلاحيات",
+    "enable": "تفعيل",
+    "disable": "إيقاف",
+    "remove": "حذف الموظف",
+    "removeTitle": "حذف {{name}}؟",
+    "removeDesc": "سيفقد الموظف الوصول فورًا وتُحذف صلاحياته. تبقى تعليقاته ونشاطه السابق كما هي. لا يمكن التراجع.",
+    "removeConfirm": "حذف",
+    "grantsTitle": "صلاحيات {{name}}",
+    "grantsDesc": "اختر ما يستطيع الموظف رؤيته وفعله في كل قسم.",
+    "scope": "على ماذا تنطبق",
+    "scopeAll": "كل الاستبيانات",
+    "scopeAllHint": "بما فيها الاستبيانات التي تُنشأ لاحقًا",
+    "scopeSome": "استبيانات محددة",
+    "scopeAllOnly": "تنطبق على الكل حاليًا. اختيار عناصر محددة سيتوفر مع هذا القسم.",
+    "noSurveys": "لا توجد استبيانات بعد",
+    "allowed": "المسموح به",
+    "selectAll": "تحديد الكل",
+    "clearAll": "إلغاء الكل",
+    "pickSurveys": "اختر استبيانًا واحدًا على الأقل، أو اختر كل الاستبيانات",
+    "saveGrants": "حفظ الصلاحيات",
+    "saved": "تم الحفظ",
+    "count_zero": "لا أحد",
+    "count_one": "شخص واحد",
+    "count_two": "شخصان",
+    "count_few": "{{count}} أشخاص",
+    "count_many": "{{count}} شخصًا",
+    "count_other": "{{count}} شخص"
   },
   "brand": {
     "subtitle": "خطوطك وألوانك على كل استبيان يراه عملاؤك.",
@@ -612,7 +652,10 @@
       "promoters": "مروّجون",
       "passives": "محايدون",
       "detractors": "منتقدون"
-    }
+    },
+    "showHidden_zero": "إظهار {{count}} سؤال مخفي",
+    "wordTimes_zero": "وردت في {{count}} رد",
+    "na_zero": "«لا ينطبق» {{count}} مرة"
   },
   "complaints": {
     "subtitle": "تابع شكاوى العملاء من فتحها حتى حلها. اسحب البطاقة بين الأعمدة لتغيير حالتها.",
@@ -654,7 +697,8 @@
       "comment": "تعليق جديد"
     },
     "viewComplaint": "عرض الشكوى {{pubId}}",
-    "openFromResult": "فتح شكوى من هذا الرد"
+    "openFromResult": "فتح شكوى من هذا الرد",
+    "mentioning_zero": "إشارة إلى {{count}} زميل"
   },
   "notifications": {
     "subtitle": "كل ما يخصك في حسابك في مكان واحد.",
@@ -671,5 +715,35 @@
     "assigned": "أسند إليك {{by}} الشكوى {{pubId}}",
     "mention": "أشار إليك {{by}} في الشكوى {{pubId}}",
     "status": "تغيّرت حالة الشكوى {{pubId}} إلى {{to}}"
+  },
+  "perm": {
+    "survey_create_basic": "إنشاء استبيانات عادية",
+    "survey_create_email": "إنشاء استبيانات بالبريد",
+    "survey_create_google": "إنشاء استبيانات جوجل",
+    "survey_levels_edit": "تعديل مستويات التقييم",
+    "survey_scoring_edit": "تعديل أوزان التقييم",
+    "survey_launch": "إطلاق الاستبيان وإيقافه",
+    "survey_results_view": "عرض النتائج",
+    "survey_results_revealPersonalData": "إظهار البيانات الشخصية",
+    "survey_analytics_view": "عرض التحليلات",
+    "survey_aiReport_run": "تشغيل تقرير الذكاء الاصطناعي",
+    "survey_replies_manage": "إدارة الردود على المراجعات",
+    "survey_replies_generate": "توليد الردود",
+    "survey_replies_publish": "نشر الردود",
+    "survey_replies_editPrompt": "تعديل تعليمات توليد الردود",
+    "survey_replies_autoReplySettings": "إعدادات الرد التلقائي",
+    "stand_view": "عرض الاستاندات",
+    "stand_url_edit": "تغيير رابط الاستاند",
+    "stand_analytics_view": "عرض إحصائيات الاستاندات",
+    "alert_create": "إنشاء التنبيهات",
+    "alert_view": "عرض التنبيهات",
+    "alert_edit": "تعديل التنبيهات",
+    "complaint_view": "عرض الشكاوى",
+    "complaint_open": "فتح شكوى",
+    "complaint_status_update": "تغيير حالة الشكوى",
+    "complaint_comment_followUp": "إضافة تعليقات متابعة",
+    "complaint_close": "إغلاق الشكوى",
+    "complaint_reopen": "إعادة فتح الشكوى",
+    "complaint_comment_text": "كتابة تعليقات نصية"
   }
 }

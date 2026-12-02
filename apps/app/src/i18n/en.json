@@ -45,7 +45,9 @@
     "edit": "Edit",
     "view": "View",
     "delete": "Delete",
-    "clear": "Clear"
+    "clear": "Clear",
+    "optional": "Optional",
+    "close": "Close"
   },
   "surveys": {
     "subtitle": "Create surveys, link them to stands and QR codes, and follow customer feedback as it arrives.",
@@ -312,8 +314,6 @@
   },
   "employees": {
     "subtitle": "Your team on Tapioo, with each person's role and status.",
-    "invite": "Invite employee",
-    "inviteSoon": "Email invites arrive once an email service is connected",
     "team": "Team",
     "count_one": "1 person",
     "count_other": "{{count}} people",
@@ -329,7 +329,7 @@
       "invited": "Invited",
       "disabled": "Disabled"
     },
-    "aloneHint": "You're the only one on the team for now. Once invites are on, you can add employees and set what each one can do.",
+    "aloneHint": "You're the only one on the team for now. Add employees and set what each one can do.",
     "permissionsTitle": "Permissions",
     "permissionsDesc": "28 permissions in 4 groups, granted per employee on specific surveys or stands, or on all of them.",
     "groups": {
@@ -337,7 +337,43 @@
       "stands": "Stands",
       "alerts": "Alerts",
       "complaints": "Complaints"
-    }
+    },
+    "add": "Add employee",
+    "addDesc": "We'll create a temporary password for you to hand over. They can change it from their account after signing in.",
+    "addSubmit": "Add",
+    "fields": {
+      "name": "Employee name",
+      "email": "Email",
+      "phone": "Mobile number"
+    },
+    "emailTaken": "This email is already used by another account",
+    "createdTitle": "Employee added",
+    "createdDesc": "Give {{name}} these sign-in details.",
+    "tempPassword": "Temporary password",
+    "copy": "Copy",
+    "onceWarning": "This password won't be shown again. Copy it now.",
+    "done": "Done",
+    "editGrants": "Permissions",
+    "enable": "Enable",
+    "disable": "Disable",
+    "remove": "Remove employee",
+    "removeTitle": "Remove {{name}}?",
+    "removeDesc": "They lose access right away and their permissions are deleted. Their past comments and activity stay. This can't be undone.",
+    "removeConfirm": "Remove",
+    "grantsTitle": "{{name}}'s permissions",
+    "grantsDesc": "Choose what this employee can see and do in each section.",
+    "scope": "Applies to",
+    "scopeAll": "All surveys",
+    "scopeAllHint": "Including surveys created later",
+    "scopeSome": "Specific surveys",
+    "scopeAllOnly": "Applies to all for now. Picking specific items arrives with this section.",
+    "noSurveys": "No surveys yet",
+    "allowed": "Allowed",
+    "selectAll": "Select all",
+    "clearAll": "Clear all",
+    "pickSurveys": "Pick at least one survey, or choose all surveys",
+    "saveGrants": "Save permissions",
+    "saved": "Saved"
   },
   "brand": {
     "subtitle": "Your fonts and colors on every survey your customers see.",
@@ -632,5 +668,35 @@
     "assigned": "{{by}} assigned complaint {{pubId}} to you",
     "mention": "{{by}} mentioned you in complaint {{pubId}}",
     "status": "Complaint {{pubId}} moved to {{to}}"
+  },
+  "perm": {
+    "survey_create_basic": "Create regular surveys",
+    "survey_create_email": "Create email surveys",
+    "survey_create_google": "Create Google surveys",
+    "survey_levels_edit": "Edit rating levels",
+    "survey_scoring_edit": "Edit scoring weights",
+    "survey_launch": "Launch and stop surveys",
+    "survey_results_view": "View results",
+    "survey_results_revealPersonalData": "Reveal personal data",
+    "survey_analytics_view": "View analytics",
+    "survey_aiReport_run": "Run AI report",
+    "survey_replies_manage": "Manage review replies",
+    "survey_replies_generate": "Generate replies",
+    "survey_replies_publish": "Publish replies",
+    "survey_replies_editPrompt": "Edit reply instructions",
+    "survey_replies_autoReplySettings": "Auto-reply settings",
+    "stand_view": "View stands",
+    "stand_url_edit": "Change stand link",
+    "stand_analytics_view": "View stand stats",
+    "alert_create": "Create alerts",
+    "alert_view": "View alerts",
+    "alert_edit": "Edit alerts",
+    "complaint_view": "View complaints",
+    "complaint_open": "Open a complaint",
+    "complaint_status_update": "Change complaint status",
+    "complaint_comment_followUp": "Add follow-up comments",
+    "complaint_close": "Close complaints",
+    "complaint_reopen": "Reopen complaints",
+    "complaint_comment_text": "Write text comments"
   }
 }

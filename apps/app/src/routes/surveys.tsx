@@ -472,7 +472,7 @@ export function SurveysPage() {
           <AlertDialogFooter>
             <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-white hover:bg-destructive/90"
+              variant="destructive"
               onClick={() => deleting && del.mutate(deleting.id, { onSettled: () => setDeleting(null) })}
             >
               {t("common.delete")}

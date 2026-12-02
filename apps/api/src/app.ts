@@ -11,6 +11,7 @@ import { account } from "./routes/account.js";
 import { authRoutes } from "./routes/auth.js";
 import { participantRoutes } from "./routes/participant.js";
 import { complaintRoutes } from "./routes/complaints.js";
+import { memberRoutes } from "./routes/members.js";
 import { resultRoutes } from "./routes/results.js";
 import { surveyRoutes } from "./routes/surveys.js";
 import { meta } from "./routes/meta.js";
@@ -69,6 +70,7 @@ export function createApp(opts: AppOptions) {
   app.route("/", surveyRoutes);
   app.route("/", resultRoutes);
   app.route("/", complaintRoutes);
+  app.route("/", memberRoutes);
   app.route("/", participantRoutes(opts.participantLimiter));
 
   app.notFound(() => {

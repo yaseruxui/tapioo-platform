@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "./app.js";
 import { RateLimiter } from "./auth/rate-limit.js";
 import type { Db } from "./db/client.js";
-import { activityLog, results, users } from "./db/schema.js";
+import { eq } from "drizzle-orm";
+import { activityLog, grants, results, users } from "./db/schema.js";
 import { createTestDb } from "./test-db.js";
 
 const ORIGIN = "http://localhost:5173";
@@ -90,6 +91,11 @@ describe("surveys", () => {
     const [owner] = await db.select().from(users);
     await db.insert(users).values({ customerId: owner!.customerId, name: "موظف", email: "staff@example.com", status: "active", passwordHash: owner!.passwordHash });
     const staff = cookieOf(await call("POST", "/auth/session", { email: "staff@example.com", password: "very-secret-1" }, ""));
+    // Without a grant the survey is invisible to them.
+    expect((await call("GET", `/surveys/${s.id}`, undefined, staff)).status).toBe(404);
+    expect((await (await call("GET", "/surveys", undefined, staff)).json()).surveys).toHaveLength(0);
+    const [emp] = await db.select().from(users).where(eq(users.email, "staff@example.com"));
+    await db.insert(grants).values({ userId: emp!.id, resourceType: "survey", resourceId: s.id, permissions: ["survey.results.view"] });
     expect((await call("GET", `/surveys/${s.id}`, undefined, staff)).status).toBe(200);
     expect((await call("POST", `/surveys/${s.id}/launch`, undefined, staff)).status).toBe(403);
     expect((await call("DELETE", `/surveys/${s.id}`, undefined, staff)).status).toBe(403);

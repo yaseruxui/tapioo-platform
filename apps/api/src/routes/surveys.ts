@@ -11,11 +11,12 @@ import {
   validateForLaunch,
   type SurveyContent,
 } from "@tapioo/shared";
-import { and, count, desc, eq, gte, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Db } from "../db/client.js";
 import { results, shareLinks, surveys } from "../db/schema.js";
+import { actorOf, visibleIds } from "../lib/access.js";
 import { logActivity } from "../lib/activity.js";
 import type { AppEnv } from "../lib/env.js";
 import { forbidden, HttpError, notFound } from "../lib/errors.js";
@@ -100,6 +101,7 @@ export const surveyRoutes = new Hono<AppEnv>()
     const monthStart = new Date();
     monthStart.setUTCDate(1);
     monthStart.setUTCHours(0, 0, 0, 0);
+    const visible = visibleIds(await actorOf(db, s), "survey");
     const rows = await db
       .select({
         survey: surveys,
@@ -108,7 +110,11 @@ export const surveyRoutes = new Hono<AppEnv>()
         avgScore: sql<number | null>`(select round(avg(r.score)::numeric, 2)::float from ${results} r where r.survey_id = ${surveys}.id)`,
       })
       .from(surveys)
-      .where(eq(surveys.customerId, s.customer.id))
+      .where(
+        visible === "ALL"
+          ? eq(surveys.customerId, s.customer.id)
+          : and(eq(surveys.customerId, s.customer.id), inArray(surveys.id, visible.size ? [...visible] : ["00000000-0000-0000-0000-000000000000"])),
+      )
       .orderBy(desc(surveys.pinned), desc(surveys.updatedAt));
     const [month] = await db
       .select({ n: count(), avg: sql<number | null>`round(avg(${results.score})::numeric, 2)::float` })
@@ -144,6 +150,8 @@ export const surveyRoutes = new Hono<AppEnv>()
   .get("/surveys/:id", async (c) => {
     const s = c.get("session")!;
     const row = await loadSurvey(c.get("db"), s.customer.id, c.req.param("id"));
+    const visible = visibleIds(await actorOf(c.get("db"), s), "survey");
+    if (visible !== "ALL" && !visible.has(row.id)) throw notFound("الاستبيان");
     const [link] = await c.get("db").select().from(shareLinks).where(eq(shareLinks.surveyId, row.id)).limit(1);
     return c.json({ ...surveyView(row), content: row.content, shareCode: link?.code ?? null });
   })

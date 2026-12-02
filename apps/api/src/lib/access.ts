@@ -30,3 +30,15 @@ export function allowedIds(actor: Actor, permission: Permission, type: ResourceT
   }
   return ids;
 }
+
+/** Ids of resources of a type the actor has any permission on, or "ALL". */
+export function visibleIds(actor: Actor, type: ResourceType): "ALL" | Set<string> {
+  if (actor.role === "owner") return "ALL";
+  const ids = new Set<string>();
+  for (const g of actor.grants) {
+    if (g.resourceType !== type || g.permissions.length === 0) continue;
+    if (g.resourceId === "ALL") return "ALL";
+    ids.add(g.resourceId);
+  }
+  return ids;
+}
