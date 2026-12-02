@@ -1,8 +1,15 @@
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.js";
+import { createDb } from "./db/client.js";
+
+const url = process.env.DATABASE_URL;
+if (!url) {
+  console.error("DATABASE_URL is missing. Copy apps/api/.env.example to apps/api/.env and fill it in.");
+  process.exit(1);
+}
 
 const port = Number(process.env.PORT ?? 8787);
-const app = createApp({ appOrigin: process.env.APP_ORIGIN });
+const app = createApp({ db: createDb(url), appOrigin: process.env.APP_ORIGIN });
 serve({ fetch: app.fetch, port }, (info) => {
   console.log(`Tapioo API on http://localhost:${info.port}/api`);
 });

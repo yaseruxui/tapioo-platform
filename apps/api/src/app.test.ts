@@ -1,7 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "./app.js";
+import { createTestDb } from "./test-db.js";
 
-const app = createApp();
+let app: ReturnType<typeof createApp>;
+beforeAll(async () => {
+  app = createApp({ db: await createTestDb() });
+});
 
 describe("api", () => {
   it("health", async () => {

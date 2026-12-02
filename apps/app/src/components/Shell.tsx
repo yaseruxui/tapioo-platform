@@ -1,4 +1,5 @@
-import { Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Bell, ChevronsUpDown, HelpCircle, Languages, LogOut, Palette, Settings } from "lucide-react";
 import { Direction } from "radix-ui";
 import { useTranslation } from "react-i18next";
@@ -39,6 +40,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { langFromPath } from "@/i18n";
+import { meQuery, useSignOut } from "@/lib/auth";
 import { NAV, NAV_GROUPS } from "@/lib/nav";
 
 /** Prefix a dashboard path with /en when the UI is in English. */
@@ -56,9 +58,14 @@ export function useLocalePath() {
 
 function AppSidebar({ side }: { side: "left" | "right" }) {
   const { t } = useTranslation();
-  const { bare, to, switchTo } = useLocalePath();
+  const { bare, to, switchTo, lang } = useLocalePath();
   const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed" && !isMobile;
+  const { data: me } = useQuery(meQuery);
+  const signOut = useSignOut();
+  const navigate = useNavigate();
+  const orgName = me ? (lang === "en" && me.customer.orgNameEn ? me.customer.orgNameEn : me.customer.orgNameAr) : "";
+  const initial = (me?.user.name ?? "?").trim().charAt(0);
 
   return (
     <Sidebar side={side} collapsible="icon">
@@ -103,19 +110,22 @@ function AppSidebar({ side }: { side: "left" | "right" }) {
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent">
                   <Avatar className="size-8 rounded-lg">
-                    <AvatarFallback className="rounded-lg bg-brand-gradient text-xs font-bold text-white">ت</AvatarFallback>
+                    <AvatarFallback className="rounded-lg bg-brand-gradient text-sm font-bold text-white">{initial}</AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-start text-sm leading-tight">
-                    <span className="truncate font-semibold text-white">{t("user.demoName")}</span>
-                    <span className="truncate text-xs" dir="ltr">demo@example.com</span>
+                    <span className="truncate font-semibold text-white">{me?.user.name}</span>
+                    <span className="truncate text-xs">{orgName}</span>
                   </div>
                   <ChevronsUpDown className="ms-auto size-4" />
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="min-w-56 rounded-lg" side={isMobile ? "bottom" : "top"} align="end" sideOffset={6}>
                 <DropdownMenuLabel className="font-normal">
-                  <div className="text-sm font-semibold">{t("user.demoName")}</div>
-                  <div className="text-xs text-muted-foreground">{t("user.demoOrg")}</div>
+                  <div className="text-sm font-semibold">{me?.user.name}</div>
+                  <div className="truncate text-xs text-muted-foreground" dir="ltr">{me?.user.email}</div>
+                  <div className="mt-1 text-xs text-muted-foreground">
+                    {orgName} · {me ? t(`user.${me.user.role}`) : ""}
+                  </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
@@ -143,11 +153,15 @@ function AppSidebar({ side }: { side: "left" | "right" }) {
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link to={to("/sign-in")}>
-                    <LogOut />
-                    {t("user.signOut")}
-                  </Link>
+                <DropdownMenuItem
+                  disabled={signOut.isPending}
+                  onSelect={(e) => {
+                    e.preventDefault();
+                    signOut.mutate(undefined, { onSettled: () => void navigate({ href: to("/sign-in") }) });
+                  }}
+                >
+                  <LogOut />
+                  {signOut.isPending ? t("user.signingOut") : t("user.signOut")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

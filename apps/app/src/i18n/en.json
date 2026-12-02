@@ -1,6 +1,14 @@
 {
-  "app": { "name": "Tapioo", "title": "Tapioo | Dashboard", "tagline": "Customer feedback, in one tap" },
-  "groups": { "experience": "Customer experience", "operations": "Operations", "organization": "Organization" },
+  "app": {
+    "name": "Tapioo",
+    "title": "Tapioo | Dashboard",
+    "tagline": "Customer feedback, in one tap"
+  },
+  "groups": {
+    "experience": "Customer experience",
+    "operations": "Operations",
+    "organization": "Organization"
+  },
   "nav": {
     "surveys": "Surveys",
     "stands": "Stands",
@@ -11,16 +19,26 @@
     "brand": "Brand theme",
     "settings": "Account settings"
   },
-  "header": { "toggleSidebar": "Toggle sidebar", "language": "العربية", "notifications": "Notifications", "home": "Home" },
+  "header": {
+    "toggleSidebar": "Toggle sidebar",
+    "language": "العربية",
+    "notifications": "Notifications",
+    "home": "Home"
+  },
   "user": {
-    "demoName": "Demo account",
-    "demoOrg": "Demo business",
     "settings": "Account settings",
     "brand": "Brand theme",
     "help": "Help",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "owner": "Account owner",
+    "employee": "Employee",
+    "signingOut": "Signing out…"
   },
-  "common": { "phase": "Phase {{n}}", "soon": "Soon", "noData": "No data yet" },
+  "common": {
+    "phase": "Phase {{n}}",
+    "soon": "Soon",
+    "noData": "No data yet"
+  },
   "surveys": {
     "subtitle": "Create surveys, link them to stands and QR codes, and follow customer feedback as it arrives.",
     "create": "New survey",
@@ -30,7 +48,12 @@
       "rating": "Average rating",
       "nps": "NPS"
     },
-    "tabs": { "all": "All", "active": "Active", "draft": "Draft", "complete": "Complete" },
+    "tabs": {
+      "all": "All",
+      "active": "Active",
+      "draft": "Draft",
+      "complete": "Complete"
+    },
     "empty": "You have no surveys yet",
     "emptyHint": "Pick a type for your first survey below. You can change everything before launch.",
     "steps": {
@@ -59,31 +82,65 @@
     "inPhase": "This page will be built in phase {{n}}. Here is what it will include:",
     "stands": {
       "desc": "NFC and QR tools in your store: scans, daily averages, and changing the destination without reprinting.",
-      "items": ["Stand list with location, holder and status", "Change any stand's destination link", "Analytics: total scans, top performer, daily average", "Activate, deactivate and export"]
+      "items": [
+        "Stand list with location, holder and status",
+        "Change any stand's destination link",
+        "Analytics: total scans, top performer, daily average",
+        "Activate, deactivate and export"
+      ]
     },
     "alerts": {
       "desc": "Email alerts when something matters: a low rating, a stand nobody scanned, a complaint that's taking too long.",
-      "items": ["Events for surveys, stands, complaints and Google", "Instant, daily, weekly or monthly", "Email preview in Arabic and English", "Send log for every alert"]
+      "items": [
+        "Events for surveys, stands, complaints and Google",
+        "Instant, daily, weekly or monthly",
+        "Email preview in Arabic and English",
+        "Send log for every alert"
+      ]
     },
     "complaints": {
       "desc": "A Kanban board to follow customer complaints from open to resolved.",
-      "items": ["Opened automatically from low ratings, or manually", "Open → On hold → Resolved → Closed", "Comments with mentions and attachments", "Full activity log"]
+      "items": [
+        "Opened automatically from low ratings, or manually",
+        "Open → On hold → Resolved → Closed",
+        "Comments with mentions and attachments",
+        "Full activity log"
+      ]
     },
     "notifications": {
       "desc": "All your account activity in one place.",
-      "items": ["All / Unread / Read", "Daily digest per survey", "Mark all as read"]
+      "items": [
+        "All / Unread / Read",
+        "Daily digest per survey",
+        "Mark all as read"
+      ]
     },
     "employees": {
       "desc": "Add your team and decide what each person can see and do.",
-      "items": ["Email invites with invited / active status", "28 permissions across 4 areas", "Grant specific surveys or stands, or all", "Disable or remove an employee"]
+      "items": [
+        "Email invites with invited / active status",
+        "28 permissions across 4 areas",
+        "Grant specific surveys or stands, or all",
+        "Disable or remove an employee"
+      ]
     },
     "brand": {
       "desc": "Your logo, colors and fonts on every survey, applied instantly to live surveys.",
-      "items": ["Logo and favicon", "Arabic and English fonts", "Container, button and text colors", "Live mobile and desktop preview"]
+      "items": [
+        "Logo and favicon",
+        "Arabic and English fonts",
+        "Container, button and text colors",
+        "Live mobile and desktop preview"
+      ]
     },
     "settings": {
       "desc": "Your business details, account and notification preferences.",
-      "items": ["Business name in Arabic and English, sector, VAT number", "Change email, phone and password", "Notification preferences", "Delete personal data (PDPL)"]
+      "items": [
+        "Business name in Arabic and English, sector, VAT number",
+        "Change email, phone and password",
+        "Notification preferences",
+        "Delete personal data (PDPL)"
+      ]
     }
   },
   "signIn": {
@@ -97,8 +154,46 @@
     "or": "or",
     "noAccount": "No account yet?",
     "register": "Register your business",
-    "notWired": "Sign-in isn't connected to the server yet (phase 1, next step).",
     "panelTitle": "Know what your customers think, before they post it on Google.",
-    "panelPoints": ["Smart surveys over NFC and QR", "AI replies to Google reviews", "Alerts and complaints in one place"]
+    "panelPoints": [
+      "Smart surveys over NFC and QR",
+      "AI replies to Google reviews",
+      "Alerts and complaints in one place"
+    ],
+    "submitting": "Signing in…",
+    "forgotSoon": "Password recovery is coming soon",
+    "googleSoon": "Google sign-in is coming soon",
+    "haveAccount": "Already have an account?",
+    "signInLink": "Sign in"
+  },
+  "register": {
+    "title": "Register your business",
+    "subtitle": "Create your business account and start collecting feedback.",
+    "orgName": "Business name",
+    "orgPlaceholder": "e.g. Jasmine Restaurant",
+    "name": "Your name",
+    "phone": "Mobile number (optional)",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "terms": "I agree to the terms and privacy policy",
+    "submit": "Create account",
+    "submitting": "Creating…"
+  },
+  "errors": {
+    "invalid_credentials": "Incorrect email or password",
+    "email_taken": "This email is already registered. Try signing in",
+    "too_many_attempts": "Too many attempts. Please wait a bit and try again",
+    "account_disabled": "This account is disabled. Contact your business admin",
+    "network": "Couldn't reach the server",
+    "generic": "Something went wrong, please try again",
+    "fields": {
+      "orgNameAr": "Enter your business name",
+      "name": "Enter your name",
+      "email": "Invalid email address",
+      "phone": "Invalid mobile number",
+      "password": "Password must be at least 8 characters",
+      "acceptTerms": "You must accept the terms and privacy policy"
+    }
   }
 }

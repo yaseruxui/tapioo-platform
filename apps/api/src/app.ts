@@ -2,16 +2,53 @@ import "./lib/zod-ar.js";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
-import { notFound, toErrorResponse } from "./lib/errors.js";
+import type { RateLimiter } from "./auth/rate-limit.js";
+import { loadSession } from "./auth/session.js";
+import type { Db } from "./db/client.js";
+import type { AppEnv } from "./lib/env.js";
+import { HttpError, notFound, toErrorResponse } from "./lib/errors.js";
+import { authRoutes } from "./routes/auth.js";
 import { meta } from "./routes/meta.js";
 import { scoring } from "./routes/scoring.js";
 
-export function createApp(opts: { appOrigin?: string } = {}) {
-  const app = new Hono().basePath("/api");
+export interface AppOptions {
+  db: Db;
+  /** Origin of the dashboard. Requests that change data must come from it. */
+  appOrigin?: string;
+  secureCookies?: boolean;
+  limiter?: RateLimiter;
+}
+
+const UNSAFE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+export function createApp(opts: AppOptions) {
+  const appOrigin = opts.appOrigin ?? "http://localhost:5173";
+  const app = new Hono<AppEnv>().basePath("/api");
+
   app.use("*", secureHeaders());
-  app.use("*", cors({ origin: opts.appOrigin ?? "http://localhost:5173", credentials: true }));
+  app.use("*", cors({ origin: appOrigin, credentials: true }));
+
+  // CSRF: the session cookie is SameSite=Lax, and on top of that a browser
+  // request that changes data must carry our own Origin.
+  app.use("*", async (c, next) => {
+    const origin = c.req.header("origin");
+    if (UNSAFE.has(c.req.method) && origin && origin !== appOrigin) {
+      throw new HttpError(403, "permission_error", "bad_origin", "الطلب جاي من مصدر غير معروف");
+    }
+    await next();
+  });
+
+  app.use("*", async (c, next) => {
+    c.set("db", opts.db);
+    c.set("secureCookies", opts.secureCookies ?? appOrigin.startsWith("https://"));
+    c.set("session", await loadSession(opts.db, c));
+    await next();
+  });
+
   app.route("/", meta);
   app.route("/", scoring);
+  app.route("/", authRoutes(opts.limiter));
+
   app.notFound(() => {
     throw notFound("المسار");
   });
