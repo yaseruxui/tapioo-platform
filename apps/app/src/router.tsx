@@ -13,7 +13,8 @@ import { EmployeesPage } from "@/routes/employees";
 import { ComplaintsPage } from "@/routes/complaints";
 import { NotificationsPage } from "@/routes/notifications";
 import { PlaceholderPage } from "@/routes/pages";
-import { PublicSurveyPage } from "@/routes/public-survey";
+import { PublicSurveyPage, StandOffPage } from "@/routes/public-survey";
+import { StandsPage } from "@/routes/stands";
 import { SurveyEditorPage } from "@/routes/survey-editor";
 import { SurveysPage } from "@/routes/surveys";
 import { SettingsPage } from "@/routes/settings";
@@ -22,6 +23,7 @@ import { SettingsPage } from "@/routes/settings";
 const PAGES: Partial<Record<NavItem["key"], () => React.ReactNode>> = {
   surveys: SurveysPage,
   alerts: AlertsPage,
+  stands: StandsPage,
   complaints: ComplaintsPage,
   notifications: NotificationsPage,
   employees: EmployeesPage,
@@ -113,7 +115,8 @@ function localeTree(prefix: "" | "/en") {
 /** Public respondent page: no sign-in, no dashboard chrome. */
 const publicSurvey = createRoute({ getParentRoute: () => rootRoute, path: "/s/$code", component: PublicSurveyPage });
 
-const routeTree = rootRoute.addChildren([...localeTree(""), ...localeTree("/en"), publicSurvey]);
+const standOff = createRoute({ getParentRoute: () => rootRoute, path: "/stand-off", component: StandOffPage });
+const routeTree = rootRoute.addChildren([...localeTree(""), ...localeTree("/en"), publicSurvey, standOff]);
 
 export function createAppRouter(queryClient: QueryClient) {
   return createRouter({ routeTree, context: { queryClient }, defaultPreload: "intent", defaultPreloadStaleTime: 0 });

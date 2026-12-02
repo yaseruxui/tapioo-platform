@@ -282,3 +282,40 @@ export const alertLogs = pgTable(
   },
   (t) => [index("alert_logs_alert_idx").on(t.alertId, t.createdAt)],
 );
+
+/** Phase 6: NFC/QR stands and their reads (spec §4.10). */
+export const stands = pgTable(
+  "stands",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    pubId: text("pub_id").notNull(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+    /** Short public code printed on the stand: /t/<code>. Never changes, so the stand never needs reprinting. */
+    code: text("code").notNull(),
+    name: text("name").notNull(),
+    /** nfc_card | table_stand | sticker | wall_sign */
+    type: text("type").notNull(),
+    /** survey | url */
+    destinationType: text("destination_type").notNull().default("survey"),
+    surveyId: uuid("survey_id").references(() => surveys.id, { onDelete: "set null" }),
+    destinationUrl: text("destination_url"),
+    location: text("location"),
+    holderId: uuid("holder_id").references(() => users.id, { onDelete: "set null" }),
+    active: boolean("active").notNull().default(true),
+    assignedAt: timestamp("assigned_at", { withTimezone: true }).notNull().defaultNow(),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("stands_code_idx").on(t.code), uniqueIndex("stands_pub_idx").on(t.pubId), index("stands_customer_idx").on(t.customerId)],
+);
+
+export const standClicks = pgTable(
+  "stand_clicks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    standId: uuid("stand_id").notNull().references(() => stands.id, { onDelete: "cascade" }),
+    /** nfc | qr | link */
+    channel: text("channel").notNull(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("stand_clicks_stand_at_idx").on(t.standId, t.at)],
+);

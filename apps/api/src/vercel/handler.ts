@@ -1,4 +1,5 @@
 import { handle } from "@hono/node-server/vercel";
+import { Hono } from "hono";
 import { createApp } from "../app.js";
 import { createDb } from "../db/client.js";
 
@@ -13,4 +14,12 @@ const app = createApp({
   cronSecret: process.env.CRON_SECRET,
 });
 
-export default handle(app);
+/** Printed stands use the short /t/<code> link; it is served by the API's /api/t/<code>. */
+const root = new Hono().all("*", (c) => {
+  const url = new URL(c.req.url);
+  if (!url.pathname.startsWith("/t/")) return app.fetch(c.req.raw);
+  url.pathname = `/api${url.pathname}`;
+  return app.fetch(new Request(url, c.req.raw));
+});
+
+export default handle(root);

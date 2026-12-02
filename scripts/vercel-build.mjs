@@ -39,6 +39,7 @@ writeFileSync(
       crons: [{ path: "/api/cron/alerts", schedule: "0 6 * * *" }],
       routes: [
         { src: "/api/(.*)", dest: "/api" },
+        { src: "/t/(.*)", dest: "/api" },
         { src: "/assets/(.*)", headers: { "cache-control": "public, max-age=31536000, immutable" }, continue: true },
         { handle: "filesystem" },
         { src: "/(.*)", dest: "/index.html" },

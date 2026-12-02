@@ -80,7 +80,7 @@ export function PublicSurveyPage() {
 }
 
 /** A closed or missing survey still shows the business's own look (Mojarib bug #20 showed a bare error). */
-function Message({ brand, orgName, logo, icon, ar, en }: { brand: RunnerBrand | null; orgName?: string; logo?: string | null; icon: React.ReactNode; ar: string; en: string }) {
+export function Message({ brand, orgName, logo, icon, ar, en }: { brand: RunnerBrand | null; orgName?: string; logo?: string | null; icon: React.ReactNode; ar: string; en: string }) {
   const style = brand ? brandStyle(brand, "ar") : undefined;
   return (
     <div dir="rtl" lang="ar" style={style} className="grid min-h-svh place-items-center bg-[var(--s-bg,#f5f7fb)] px-4 text-[var(--s-text,#0a1220)]">
@@ -98,4 +98,9 @@ function Message({ brand, orgName, logo, icon, ar, en }: { brand: RunnerBrand | 
       </div>
     </div>
   );
+}
+
+/** Where a disabled or unknown stand sends people: a short, branded explanation instead of an error. */
+export function StandOffPage() {
+  return <Message brand={null} icon={<Lock className="size-7" />} ar="هذا الاستاند غير مفعّل حاليًا" en="This stand isn't active right now" />;
 }

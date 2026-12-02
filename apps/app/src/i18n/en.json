@@ -803,5 +803,84 @@
       "complaint_stale_one": "“{{name}}”: complaints open over 1 day: {{n}}",
       "complaint_stale_other": "“{{name}}”: complaints open over {{count}} days: {{n}}"
     }
+  },
+  "stands": {
+    "subtitle": "NFC and QR tools in your branch. Change where they point any time without reprinting, and see how often they're read.",
+    "new": "Add stand",
+    "newDesc": "It gets a fixed link to program on an NFC chip or print as a QR code.",
+    "edit": "Edit stand",
+    "editDesc": "Change where it points or its details. The printed link stays the same.",
+    "tabs": {
+      "list": "Stands",
+      "stats": "Stats"
+    },
+    "emptyTitle": "No stands yet",
+    "emptyHint": "Add a stand for a table, a till or a door, and point it at a survey or your Google review link.",
+    "noSurvey": "No survey",
+    "cols": {
+      "stand": "Stand",
+      "destination": "Destination",
+      "location": "Location",
+      "reads": "Reads",
+      "status": "On"
+    },
+    "holder": "Holder: {{name}}",
+    "lastRead": "Last read {{at}}",
+    "last30": "Last 30 days",
+    "activeLabel": "Stand on",
+    "links": "Links and QR",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "off": "Off",
+    "linksTitle": "Links for “{{name}}”",
+    "linksHint": "Program the NFC link on the chip and print the QR code. The links stay the same even if you change the destination.",
+    "nfcLink": "NFC chip link",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteDesc": "The printed link stops working and its reads are deleted. This can't be undone. To pause it, use the on/off switch instead.",
+    "fields": {
+      "name": "Stand name",
+      "namePlaceholder": "e.g. Table 4 - Hall",
+      "type": "Type",
+      "destination": "Where does it go?",
+      "url": "Link",
+      "location": "Location",
+      "locationPlaceholder": "e.g. Maadi branch - till",
+      "holder": "Holder"
+    },
+    "types": {
+      "nfc_card": "NFC card",
+      "table_stand": "Table stand",
+      "sticker": "Sticker",
+      "wall_sign": "Wall sign"
+    },
+    "dest": {
+      "survey": "Survey",
+      "url": "Other link"
+    },
+    "pickSurvey": "Pick a survey",
+    "noLaunched": "Launch a survey first to see it here.",
+    "urlHint": "For example your Google Maps review link. Must start with https://",
+    "noReprint": "A new destination works right away on the same printed stand.",
+    "noHolder": "No holder",
+    "save": "Save",
+    "create": "Add stand",
+    "lastDays_one": "Last day",
+    "lastDays_other": "Last {{count}} days",
+    "readsCount_one": "1 read",
+    "readsCount_other": "{{count}} reads",
+    "stats": {
+      "total": "Total reads",
+      "active": "Active stands",
+      "avg": "Daily average",
+      "top": "Most read",
+      "timeline": "Reads per day",
+      "byStand": "By stand",
+      "byChannel": "By method"
+    },
+    "channels": {
+      "nfc": "NFC tap",
+      "qr": "QR scan",
+      "link": "Direct link"
+    }
   }
 }

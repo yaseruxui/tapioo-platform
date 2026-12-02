@@ -38,7 +38,7 @@ function Delta({ value, suffix = "%" }: { value: number | null; suffix?: string 
   );
 }
 
-function Tile({ label, value, sub, icon: Icon }: { label: string; value: React.ReactNode; sub?: React.ReactNode; icon: typeof Star }) {
+export function Tile({ label, value, sub, icon: Icon }: { label: string; value: React.ReactNode; sub?: React.ReactNode; icon: typeof Star }) {
   return (
     <Card className="gap-2 px-5 py-4 shadow-none">
       <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -52,7 +52,7 @@ function Tile({ label, value, sub, icon: Icon }: { label: string; value: React.R
 }
 
 /** Daily responses as thin bars, one per day, with a native hover tooltip. */
-function Timeline({ data, tz, lang }: { data: { date: string; count: number; avgScore: number | null }[]; tz: string; lang: string }) {
+export function Timeline({ data, tz, lang }: { data: { date: string; count: number; avgScore?: number | null }[]; tz: string; lang: string }) {
   const { t } = useTranslation();
   const max = Math.max(1, ...data.map((d) => d.count));
   const label = (d: string) => formatDate(`${d}T12:00:00Z`, "UTC", lang);
@@ -82,15 +82,16 @@ function Timeline({ data, tz, lang }: { data: { date: string; count: number; avg
 }
 
 /** Horizontal bars with the count and share beside each. */
-function Bars({ rows }: { rows: { key: string; label: React.ReactNode; count: number }[] }) {
+export function Bars({ rows }: { rows: { key: string; label: React.ReactNode; count: number }[] }) {
   const total = rows.reduce((a, r) => a + r.count, 0);
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
-    <ul className="space-y-2">
+    // One grid for all rows, so every bar starts and ends at the same place.
+    <ul className="grid grid-cols-[minmax(3rem,max-content)_minmax(3rem,1fr)_auto] items-center gap-x-3 gap-y-2 text-sm">
       {rows.map((r) => (
-        <li key={r.key} className="grid grid-cols-[minmax(3rem,auto)_minmax(3rem,1fr)_auto] items-center gap-3 text-sm" title={`${r.count}`}>
-          <span className="truncate">{r.label}</span>
-          <div className="h-3 overflow-hidden rounded-full bg-muted">
+        <li key={r.key} className="contents">
+          <span className="min-w-0 max-w-56 truncate">{r.label}</span>
+          <div className="h-3 overflow-hidden rounded-full bg-muted" title={`${r.count}`}>
             <div className="h-full rounded-full bg-primary" style={{ width: `${(r.count / max) * 100}%` }} />
           </div>
           <span className="text-end tabular-nums text-muted-foreground">

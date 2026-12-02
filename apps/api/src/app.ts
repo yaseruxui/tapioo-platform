@@ -13,6 +13,7 @@ import { participantRoutes } from "./routes/participant.js";
 import { complaintRoutes } from "./routes/complaints.js";
 import { memberRoutes } from "./routes/members.js";
 import { alertRoutes, cronRoutes } from "./routes/alerts.js";
+import { standRedirect, standRoutes } from "./routes/stands.js";
 import { resultRoutes } from "./routes/results.js";
 import { surveyRoutes } from "./routes/surveys.js";
 import { meta } from "./routes/meta.js";
@@ -75,6 +76,8 @@ export function createApp(opts: AppOptions) {
   app.route("/", complaintRoutes);
   app.route("/", memberRoutes);
   app.route("/", alertRoutes);
+  app.route("/", standRoutes);
+  app.route("/", standRedirect(opts.db));
   app.route("/", cronRoutes(opts.cronSecret));
   app.route("/", participantRoutes(opts.participantLimiter));
 

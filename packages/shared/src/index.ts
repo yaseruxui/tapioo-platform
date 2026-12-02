@@ -8,3 +8,4 @@ export * from "./survey.js";
 export * from "./analytics.js";
 export * from "./complaints.js";
 export * from "./alerts.js";
+export * from "./stands.js";
