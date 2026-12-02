@@ -13,6 +13,7 @@ function Root() {
       const lang = langFromPath(window.location.pathname);
       if (i18n.language !== lang) void i18n.changeLanguage(lang);
       applyDocumentLang(lang);
+      document.title = i18n.t("app.title");
     };
     sync();
     return router.subscribe("onResolved", sync);
@@ -30,7 +31,7 @@ function localeTree(prefix: "" | "/en") {
     getParentRoute: () => rootRoute,
     path: prefix || "/",
     beforeLoad: () => {
-      throw redirect({ to: `${prefix}/surveys` });
+      throw redirect({ href: `${prefix}/surveys` });
     },
   });
   const pages = NAV.map((item) =>

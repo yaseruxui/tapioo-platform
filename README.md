@@ -6,7 +6,7 @@
 
 | المسار | شو فيه |
 |---|---|
-| `apps/app` | لوحة التحكم: React + Vite، TanStack Router/Query، Tailwind، i18next. عربي أولًا (RTL) والإنجليزي تحت `/en`. |
+| `apps/app` | لوحة التحكم: React + Vite، TanStack Router/Query، Tailwind مع shadcn/ui (معدّلة لـ RTL)، i18next، وخط IBM Plex Sans Arabic. عربي أولًا (RTL) والإنجليزي تحت `/en`. شعارات تابيو بـ `public/brand`. |
 | `apps/api` | الـ API: Hono على Node، Postgres مع Drizzle، أخطاء بصيغة `{error:{type,code,message,param,details}}` ورسائل تحقق عربية. |
 | `packages/shared` | كود مشترك: العلامة الموزونة، NPS، الصلاحيات الـ28، كشف الـ placeholders بالردود، أنواع الأسئلة. |
 | `apps/web` | (لاحقًا) الموقع التسويقي (Next.js). |
