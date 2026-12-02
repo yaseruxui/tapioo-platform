@@ -319,3 +319,31 @@ export const standClicks = pgTable(
   },
   (t) => [index("stand_clicks_stand_at_idx").on(t.standId, t.at)],
 );
+
+/** Phase 6: store orders, paid through Paymob (spec §9). Amounts in piastres. */
+export const orders = pgTable(
+  "orders",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    pubId: text("pub_id").notNull(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    items: jsonb("items").$type<{ productId: string; color: string; size: string | null; qty: number; unit: number; total: number }[]>().notNull(),
+    customDesign: boolean("custom_design").notNull().default(false),
+    googleUrl: text("google_url").notNull(),
+    shipping: jsonb("shipping").$type<{ name: string; phone: string; city: string; address: string }>().notNull(),
+    subtotal: integer("subtotal").notNull(),
+    discount: integer("discount").notNull(),
+    designFee: integer("design_fee").notNull(),
+    shippingFee: integer("shipping_fee").notNull(),
+    total: integer("total").notNull(),
+    currency: text("currency").notNull().default("EGP"),
+    /** awaiting_payment | paid | failed | shipped | cancelled */
+    status: text("status").notNull().default("awaiting_payment"),
+    paymobIntentionId: text("paymob_intention_id"),
+    paymobTransactionId: text("paymob_transaction_id"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("orders_pub_idx").on(t.pubId), index("orders_customer_idx").on(t.customerId, t.createdAt)],
+);

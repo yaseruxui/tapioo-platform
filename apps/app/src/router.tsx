@@ -15,6 +15,7 @@ import { NotificationsPage } from "@/routes/notifications";
 import { PlaceholderPage } from "@/routes/pages";
 import { PublicSurveyPage, StandOffPage } from "@/routes/public-survey";
 import { StandsPage } from "@/routes/stands";
+import { StorePage } from "@/routes/store";
 import { SurveyEditorPage } from "@/routes/survey-editor";
 import { SurveysPage } from "@/routes/surveys";
 import { SettingsPage } from "@/routes/settings";
@@ -24,6 +25,7 @@ const PAGES: Partial<Record<NavItem["key"], () => React.ReactNode>> = {
   surveys: SurveysPage,
   alerts: AlertsPage,
   stands: StandsPage,
+  store: StorePage,
   complaints: ComplaintsPage,
   notifications: NotificationsPage,
   employees: EmployeesPage,

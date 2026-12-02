@@ -17,7 +17,8 @@
     "notifications": "Notifications",
     "employees": "Employees",
     "brand": "Brand theme",
-    "settings": "Account settings"
+    "settings": "Account settings",
+    "store": "Store"
   },
   "header": {
     "toggleSidebar": "Toggle sidebar",
@@ -881,6 +882,87 @@
       "nfc": "NFC tap",
       "qr": "QR scan",
       "link": "Direct link"
+    }
+  },
+  "store": {
+    "subtitle": "Order stands and NFC cards programmed to your shop's page, delivered to your door.",
+    "ownerOnly": "Only the account owner can order from the store.",
+    "paymentsOff": "Paymob payments aren't on yet. You can prepare and save your order; payment completes once the account is connected.",
+    "cart": "Cart",
+    "cartEmpty": "Your cart is empty. Pick a product to start.",
+    "less": "Less",
+    "more": "More",
+    "customDesign": "Custom design with your brand",
+    "customDesignHint": "{{fee}}, free from {{n}} pieces",
+    "bulkHint": "Add {{n}} more to get {{pct}}% off.",
+    "subtotal": "Products",
+    "discount": "Quantity discount {{pct}}%",
+    "designFee": "Custom design",
+    "shipping": "Shipping in Egypt",
+    "total": "Total",
+    "vatIncluded": "Prices include VAT.",
+    "checkout": "Checkout",
+    "guarantee": "30-day returns and a one-year replacement.",
+    "products": {
+      "table_stand": {
+        "name": "Table stand",
+        "desc": "NFC and QR together, for tables and tills."
+      },
+      "nfc_card": {
+        "name": "NFC card",
+        "desc": "Bank-card size, for staff and couriers."
+      },
+      "sticker": {
+        "name": "Sticker",
+        "desc": "For doors, glass and delivery boxes."
+      },
+      "complaint_stand": {
+        "name": "Complaints stand",
+        "desc": "Opens a complaints survey directly."
+      },
+      "wall_sign": {
+        "name": "Wall sign",
+        "desc": "A large sign for entrances and waiting areas."
+      }
+    },
+    "colors": {
+      "black": "Black",
+      "white": "White"
+    },
+    "color": "Color",
+    "size": "Size",
+    "add": "Add to cart",
+    "added": "Added",
+    "checkoutTitle": "Order details",
+    "checkoutDesc": "We program every piece to your shop's Google page and ship to this address.",
+    "googleUrl": "Your shop's Google Maps link",
+    "googleUrlHint": "Needed to program the pieces. Copy it from “Share” in Google Maps.",
+    "ship": {
+      "name": "Recipient name",
+      "phone": "Mobile number",
+      "city": "City",
+      "address": "Full address"
+    },
+    "pay": "Pay {{total}}",
+    "paymobNote": "You'll go to Paymob's secure payment page: cards, wallets and Fawry.",
+    "savedTitle": "Order {{id}} saved",
+    "savedDesc": "Payments aren't on yet, so nothing was charged. We'll complete the order once Paymob is connected.",
+    "returned": {
+      "awaiting_payment": "Waiting for payment confirmation for {{id}}…",
+      "paid": "Order {{id}} is paid ({{total}}). We'll start preparing it and contact you about shipping.",
+      "failed": "Payment for {{id}} didn't go through. Nothing was charged; you can try again.",
+      "shipped": "Order {{id}} is on its way.",
+      "cancelled": "Order {{id}} was cancelled."
+    },
+    "orders": "Your orders",
+    "pieces_one": "1 piece",
+    "pieces_other": "{{count}} pieces",
+    "status": {
+      "awaiting_payment": "Awaiting payment",
+      "paid": "Paid",
+      "failed": "Payment failed",
+      "shipped": "Shipped",
+      "cancelled": "Cancelled"
     }
   }
 }

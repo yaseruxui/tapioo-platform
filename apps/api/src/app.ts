@@ -14,6 +14,8 @@ import { complaintRoutes } from "./routes/complaints.js";
 import { memberRoutes } from "./routes/members.js";
 import { alertRoutes, cronRoutes } from "./routes/alerts.js";
 import { standRedirect, standRoutes } from "./routes/stands.js";
+import { storeRoutes } from "./routes/store.js";
+import type { PaymobConfig } from "./lib/paymob.js";
 import { resultRoutes } from "./routes/results.js";
 import { surveyRoutes } from "./routes/surveys.js";
 import { meta } from "./routes/meta.js";
@@ -28,6 +30,10 @@ export interface AppOptions {
   participantLimiter?: RateLimiter;
   /** Bearer secret Vercel Cron sends to the scheduled-alerts route. */
   cronSecret?: string;
+  /** Paymob keys; the store takes no payments without them. */
+  paymob?: PaymobConfig;
+  /** Test hook for Paymob calls. */
+  paymobFetch?: typeof fetch;
 }
 
 const UNSAFE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -78,6 +84,7 @@ export function createApp(opts: AppOptions) {
   app.route("/", alertRoutes);
   app.route("/", standRoutes);
   app.route("/", standRedirect(opts.db));
+  app.route("/", storeRoutes(opts.paymob, opts.paymobFetch));
   app.route("/", cronRoutes(opts.cronSecret));
   app.route("/", participantRoutes(opts.participantLimiter));
 

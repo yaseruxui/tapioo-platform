@@ -12,3 +12,8 @@ export function formatDate(iso: string, timeZone: string, lang: string) {
     new Date(iso),
   );
 }
+
+/** Piastres → "1,110.00 EGP" / "‏1,110.00 ج.م.‏" with Latin digits. */
+export function formatMoney(piastres: number, lang: string) {
+  return new Intl.NumberFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-EG", { style: "currency", currency: "EGP", maximumFractionDigits: piastres % 100 ? 2 : 0 }).format(piastres / 100);
+}
