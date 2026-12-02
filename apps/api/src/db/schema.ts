@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import type { SurveyContent } from "@tapioo/shared";
+import type { AlertEvent, AlertFrequency, SurveyContent } from "@tapioo/shared";
 import { boolean, index, integer, jsonb, pgEnum, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /** Phase 1 tables: organisation, users, grants, brand theme, sessions, activity log (spec §6). */
@@ -241,4 +241,44 @@ export const notifications = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("notifications_user_idx").on(t.userId, t.createdAt)],
+);
+
+/** Phase 5: smart alerts and their send log (spec §4.11). */
+export const smartAlerts = pgTable(
+  "smart_alerts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    pubId: text("pub_id").notNull(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    name: text("name").notNull(),
+    /** survey | complaint (derived from the event, kept for filtering). */
+    target: text("target").notNull(),
+    event: text("event").$type<AlertEvent>().notNull(),
+    params: jsonb("params").$type<{ stars?: number; days?: number }>().notNull().default({}),
+    frequency: text("frequency").$type<AlertFrequency>().notNull(),
+    weekday: integer("weekday"),
+    /** Survey ids; empty = all, including future ones. */
+    scope: uuid("scope").array().notNull().default([]),
+    recipients: uuid("recipients").array().notNull().default([]),
+    active: boolean("active").notNull().default(true),
+    lastRunAt: timestamp("last_run_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("smart_alerts_pub_idx").on(t.pubId), index("smart_alerts_customer_idx").on(t.customerId, t.event)],
+);
+
+export const alertLogs = pgTable(
+  "alert_logs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    alertId: uuid("alert_id").notNull().references(() => smartAlerts.id, { onDelete: "cascade" }),
+    /** delivered = in-app notifications sent; the email part waits for an email provider. */
+    status: text("status").notNull(),
+    recipients: uuid("recipients").array().notNull().default([]),
+    summary: jsonb("summary").$type<Record<string, string | number | null>>().notNull(),
+    emailSent: boolean("email_sent").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("alert_logs_alert_idx").on(t.alertId, t.createdAt)],
 );

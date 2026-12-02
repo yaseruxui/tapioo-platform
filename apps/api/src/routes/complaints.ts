@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { Db } from "../db/client.js";
 import { complaintComments, complaintEvents, complaintThreads, notifications, results, surveys, users } from "../db/schema.js";
 import { actorOf, allowedIds, requirePermission } from "../lib/access.js";
+import { alertOnComplaint } from "../lib/alerts.js";
 import type { AppEnv } from "../lib/env.js";
 import { HttpError, notFound } from "../lib/errors.js";
 import { requireAuth } from "./auth.js";
@@ -36,6 +37,7 @@ export async function openComplaint(db: Db, r: { id: string; surveyId: string; c
         .returning();
       await db.insert(complaintEvents).values({ threadId: thread!.id, userId: openedBy, type: "opened", toValue: "open" });
       const [s] = await db.select({ name: surveys.name }).from(surveys).where(eq(surveys.id, r.surveyId));
+      await alertOnComplaint(db, "complaint.new", thread!);
       await notify(db, await ownersOf(db, r.customerId), "complaint.opened", { threadId: thread!.id, pubId: thread!.pubId, survey: s?.name ?? "", score: r.score, auto: openedBy ? 0 : 1 }, openedBy ?? undefined);
       return { thread: thread!, created: true };
     } catch (e) {
@@ -192,6 +194,7 @@ export const complaintRoutes = new Hono<AppEnv>()
       .where(eq(complaintThreads.id, t.id));
     await db.insert(complaintEvents).values({ threadId: t.id, userId: s.user.id, type: "status", fromValue: from, toValue: to });
     await notify(db, [t.assigneeId, ...(await ownersOf(db, s.customer.id))], "complaint.status", { threadId: t.id, pubId: t.pubId, to }, s.user.id);
+    if (to === "closed") await alertOnComplaint(db, "complaint.closed", t);
     return c.json({ status: to });
   })
 

@@ -698,5 +698,110 @@
     "complaint_close": "Close complaints",
     "complaint_reopen": "Reopen complaints",
     "complaint_comment_text": "Write text comments"
+  },
+  "alerts": {
+    "subtitle": "Keep track of your surveys and complaints without opening the dashboard.",
+    "new": "New alert",
+    "editTitle": "Edit alert",
+    "editorDesc": "Pick the event, when the alert arrives, and who gets it.",
+    "emailNote": "Alerts arrive as in-app notifications for now. Email delivery starts once an email service is connected.",
+    "emptyTitle": "No alerts yet",
+    "emptyHint": "Create an alert to hear about low ratings or new complaints, or get a daily or weekly summary.",
+    "active": "Alert on",
+    "log": "Send log",
+    "neverSent": "Not sent yet",
+    "lastSent": "Last sent {{at}}",
+    "name": "Alert name",
+    "namePlaceholder": "e.g. Low ratings at the Maadi branch",
+    "whenTitle": "When to alert you",
+    "targets": {
+      "survey": "Surveys",
+      "complaint": "Complaints"
+    },
+    "events": {
+      "response_new": {
+        "title": "New response",
+        "hint": "Whenever a new response arrives",
+        "short": "New response"
+      },
+      "response_low": {
+        "title": "Low rating",
+        "hint": "A rating at or below the limit",
+        "short": "Rating {{stars}}/5 or less"
+      },
+      "response_none": {
+        "title": "No responses",
+        "hint": "Responses stop for a number of days",
+        "short_one": "No responses for 1 day",
+        "short_other": "No responses for {{count}} days"
+      },
+      "complaint_new": {
+        "title": "New complaint",
+        "hint": "A complaint opened by hand or automatically",
+        "short": "New complaint"
+      },
+      "complaint_stale": {
+        "title": "Overdue complaint",
+        "hint": "Open or pending for more than a number of days",
+        "short_one": "Complaint open over 1 day",
+        "short_other": "Complaint open over {{count}} days"
+      },
+      "complaint_closed": {
+        "title": "Complaint closed",
+        "hint": "Whenever a complaint is closed",
+        "short": "Complaint closed"
+      }
+    },
+    "starsLabel": "Rating at or below",
+    "starsOption_one": "1 star",
+    "starsOption_other": "{{count}} stars",
+    "daysLabel": "For",
+    "daysUnit": "days",
+    "howOften": "Frequency",
+    "freq": {
+      "instant": "Instant",
+      "daily": "Daily summary",
+      "weekly": "Weekly summary",
+      "monthly": "Monthly summary (1st of the month)"
+    },
+    "freqWeekly": "Weekly summary on {{day}}",
+    "weekday": "Send day",
+    "instantHint": "The alert arrives the moment it happens.",
+    "scheduleHint": "Summaries go out once on the chosen morning in your organization's time zone, and are skipped when nothing happened.",
+    "scope": "Surveys covered",
+    "scopeAll": "All surveys",
+    "scopeSome": "Specific surveys",
+    "scopeCount_one": "1 survey",
+    "scopeCount_other": "{{count}} surveys",
+    "recipients": "Recipients",
+    "recipientsCount_one": "1 recipient",
+    "recipientsCount_other": "{{count}} recipients",
+    "save": "Save alert",
+    "create": "Create alert",
+    "logTitle": "Send log for “{{name}}”",
+    "logDesc": "The last 50 times this alert went out.",
+    "logEmpty": "This alert hasn't been sent yet.",
+    "logStatus": {
+      "delivered_one": "Delivered to 1 person",
+      "delivered_other": "Delivered to {{count}} people",
+      "no_recipients": "No active recipient"
+    },
+    "emailSkipped": "Email: not sent, no email service connected yet.",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteDesc": "The alert stops and its send log is deleted. This can't be undone.",
+    "msg": {
+      "response_new": "“{{name}}”: new response in “{{survey}}”",
+      "response_new_digest": "“{{name}}”: new responses: {{count}}",
+      "response_low": "“{{name}}”: {{stars}}/5 rating in “{{survey}}”",
+      "response_low_digest": "“{{name}}”: low ratings: {{count}}",
+      "complaint_new": "“{{name}}”: new complaint {{pubId}} in “{{survey}}”",
+      "complaint_new_digest": "“{{name}}”: new complaints: {{count}}",
+      "complaint_closed": "“{{name}}”: complaint {{pubId}} closed",
+      "complaint_closed_digest": "“{{name}}”: complaints closed: {{count}}",
+      "response_none_one": "“{{name}}”: no responses for 1 day",
+      "response_none_other": "“{{name}}”: no responses for {{count}} days",
+      "complaint_stale_one": "“{{name}}”: complaints open over 1 day: {{n}}",
+      "complaint_stale_other": "“{{name}}”: complaints open over {{count}} days: {{n}}"
+    }
   }
 }

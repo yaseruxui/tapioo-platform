@@ -10,6 +10,7 @@ const app = createApp({
   db: createDb(url),
   appOrigin: process.env.APP_ORIGIN ?? "https://invalid.local",
   secureCookies: true,
+  cronSecret: process.env.CRON_SECRET,
 });
 
 export default handle(app);

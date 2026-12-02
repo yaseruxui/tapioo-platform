@@ -9,7 +9,7 @@ if (!url) {
 }
 
 const port = Number(process.env.PORT ?? 8787);
-const app = createApp({ db: createDb(url), appOrigin: process.env.APP_ORIGIN });
+const app = createApp({ db: createDb(url), appOrigin: process.env.APP_ORIGIN, cronSecret: process.env.CRON_SECRET });
 serve({ fetch: app.fetch, port }, (info) => {
   console.log(`Tapioo API on http://localhost:${info.port}/api`);
 });

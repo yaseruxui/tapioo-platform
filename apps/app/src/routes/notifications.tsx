@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { AlertTriangle, AtSign, CheckCheck, RefreshCw, UserRoundPlus, type LucideIcon } from "lucide-react";
+import { AlertTriangle, AtSign, BellRing, CheckCheck, RefreshCw, UserRoundPlus, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Page, PageHeader } from "@/components/Page";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { alertMessage } from "@/lib/alerts";
 import { meQuery } from "@/lib/auth";
 import { notificationsQuery, useReadNotification, type AppNotification } from "@/lib/complaints";
 import { formatDateTime } from "@/lib/format";
@@ -19,6 +20,7 @@ const ICONS: Record<string, { icon: LucideIcon; tone: string }> = {
   "complaint.assigned": { icon: UserRoundPlus, tone: "bg-primary/10 text-primary" },
   "complaint.mention": { icon: AtSign, tone: "bg-[#4536f1]/10 text-[#4536f1]" },
   "complaint.status": { icon: RefreshCw, tone: "bg-success/10 text-success" },
+  alert: { icon: BellRing, tone: "bg-warning/10 text-warning" },
 };
 
 export function NotificationsPage() {
@@ -33,6 +35,7 @@ export function NotificationsPage() {
 
   const text = (n: AppNotification) => {
     const p = n.payload;
+    if (n.type === "alert") return alertMessage(t, p);
     const vars = { ...p, to: p.to ? t(`complaints.status.${p.to}`) : "" } as Record<string, unknown>;
     if (n.type === "complaint.opened") return p.auto ? t("notifications.openedAuto", vars) : t("notifications.opened", vars);
     return t(`notifications.${n.type.split(".")[1]}`, vars);
@@ -40,6 +43,8 @@ export function NotificationsPage() {
   const open = (n: AppNotification) => {
     if (!n.read) read.mutate(n.id);
     if (n.payload.threadId) void navigate({ href: to(`/complaint-kanban?open=${n.payload.threadId}`) });
+    else if (n.type === "alert" && n.payload.surveyId) void navigate({ href: to(`/surveys/${n.payload.surveyId}?tab=results`) });
+    else if (n.type === "alert") void navigate({ href: to("/smart-alerts") });
   };
 
   return (

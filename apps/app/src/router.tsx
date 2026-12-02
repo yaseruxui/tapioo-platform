@@ -8,6 +8,7 @@ import { meQuery } from "@/lib/auth";
 import { NAV, type NavItem } from "@/lib/nav";
 import { RegisterPage, SignInPage } from "@/routes/auth-pages";
 import { BrandPage } from "@/routes/brand";
+import { AlertsPage } from "@/routes/alerts";
 import { EmployeesPage } from "@/routes/employees";
 import { ComplaintsPage } from "@/routes/complaints";
 import { NotificationsPage } from "@/routes/notifications";
@@ -20,6 +21,7 @@ import { SettingsPage } from "@/routes/settings";
 /** Pages that are built; every other nav item shows what its phase will add. */
 const PAGES: Partial<Record<NavItem["key"], () => React.ReactNode>> = {
   surveys: SurveysPage,
+  alerts: AlertsPage,
   complaints: ComplaintsPage,
   notifications: NotificationsPage,
   employees: EmployeesPage,

@@ -12,6 +12,7 @@ import { authRoutes } from "./routes/auth.js";
 import { participantRoutes } from "./routes/participant.js";
 import { complaintRoutes } from "./routes/complaints.js";
 import { memberRoutes } from "./routes/members.js";
+import { alertRoutes, cronRoutes } from "./routes/alerts.js";
 import { resultRoutes } from "./routes/results.js";
 import { surveyRoutes } from "./routes/surveys.js";
 import { meta } from "./routes/meta.js";
@@ -24,6 +25,8 @@ export interface AppOptions {
   secureCookies?: boolean;
   limiter?: RateLimiter;
   participantLimiter?: RateLimiter;
+  /** Bearer secret Vercel Cron sends to the scheduled-alerts route. */
+  cronSecret?: string;
 }
 
 const UNSAFE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -71,6 +74,8 @@ export function createApp(opts: AppOptions) {
   app.route("/", resultRoutes);
   app.route("/", complaintRoutes);
   app.route("/", memberRoutes);
+  app.route("/", alertRoutes);
+  app.route("/", cronRoutes(opts.cronSecret));
   app.route("/", participantRoutes(opts.participantLimiter));
 
   app.notFound(() => {

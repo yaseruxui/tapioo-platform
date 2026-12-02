@@ -709,7 +709,7 @@
       "read": "مقروء"
     },
     "empty": "لا توجد إشعارات",
-    "emptyHint": "ستصلك هنا الشكاوى الجديدة والإشارات والإسنادات.",
+    "emptyHint": "ستصلك هنا الشكاوى الجديدة والإشارات والإسنادات والتنبيهات.",
     "opened": "شكوى جديدة {{pubId}} في استبيان «{{survey}}»",
     "openedAuto": "شكوى تلقائية {{pubId}} بسبب تقييم منخفض في «{{survey}}»",
     "assigned": "أسند إليك {{by}} الشكوى {{pubId}}",
@@ -745,5 +745,142 @@
     "complaint_close": "إغلاق الشكوى",
     "complaint_reopen": "إعادة فتح الشكوى",
     "complaint_comment_text": "كتابة تعليقات نصية"
+  },
+  "alerts": {
+    "subtitle": "تابع ما يحدث في استبياناتك وشكاويك دون أن تفتح اللوحة.",
+    "new": "تنبيه جديد",
+    "editTitle": "تعديل التنبيه",
+    "editorDesc": "اختر الحدث، ومتى يصل التنبيه، ومن يستلمه.",
+    "emailNote": "تصل التنبيهات الآن كإشعارات داخل المنصة. الإرسال بالبريد الإلكتروني سيعمل بعد ربط خدمة البريد.",
+    "emptyTitle": "لا توجد تنبيهات بعد",
+    "emptyHint": "أنشئ تنبيهًا ليصلك إشعار عند تقييم منخفض أو شكوى جديدة، أو ملخص يومي أو أسبوعي.",
+    "active": "تفعيل التنبيه",
+    "log": "سجل الإرسال",
+    "neverSent": "لم يُرسل بعد",
+    "lastSent": "آخر إرسال {{at}}",
+    "name": "اسم التنبيه",
+    "namePlaceholder": "مثال: تقييمات منخفضة في فرع المعادي",
+    "whenTitle": "متى يصلك التنبيه",
+    "targets": {
+      "survey": "الاستبيانات",
+      "complaint": "الشكاوى"
+    },
+    "events": {
+      "response_new": {
+        "title": "مشاركة جديدة",
+        "hint": "عند وصول أي رد جديد",
+        "short": "مشاركة جديدة"
+      },
+      "response_low": {
+        "title": "تقييم منخفض",
+        "hint": "عند تقييم يساوي الحد أو أقل",
+        "short": "تقييم {{stars}} من 5 أو أقل"
+      },
+      "response_none": {
+        "title": "لا توجد مشاركات",
+        "hint": "عند توقف الردود لعدد من الأيام",
+        "short_zero": "لا مشاركات",
+        "short_one": "لا مشاركات منذ يوم",
+        "short_two": "لا مشاركات منذ يومين",
+        "short_few": "لا مشاركات منذ {{count}} أيام",
+        "short_many": "لا مشاركات منذ {{count}} يومًا",
+        "short_other": "لا مشاركات منذ {{count}} يوم"
+      },
+      "complaint_new": {
+        "title": "شكوى جديدة",
+        "hint": "عند فتح شكوى يدويًا أو تلقائيًا",
+        "short": "شكوى جديدة"
+      },
+      "complaint_stale": {
+        "title": "شكوى متأخرة",
+        "hint": "شكوى مفتوحة أو معلقة لأكثر من عدد من الأيام",
+        "short_zero": "شكوى متأخرة",
+        "short_one": "شكوى مفتوحة منذ أكثر من يوم",
+        "short_two": "شكوى مفتوحة منذ أكثر من يومين",
+        "short_few": "شكوى مفتوحة منذ أكثر من {{count}} أيام",
+        "short_many": "شكوى مفتوحة منذ أكثر من {{count}} يومًا",
+        "short_other": "شكوى مفتوحة منذ أكثر من {{count}} يوم"
+      },
+      "complaint_closed": {
+        "title": "إغلاق شكوى",
+        "hint": "عند إغلاق أي شكوى",
+        "short": "إغلاق شكوى"
+      }
+    },
+    "starsLabel": "التقييم يساوي أو أقل من",
+    "starsOption_zero": "{{count}} نجوم",
+    "starsOption_one": "نجمة واحدة",
+    "starsOption_two": "نجمتان",
+    "starsOption_few": "{{count}} نجوم",
+    "starsOption_many": "{{count}} نجمة",
+    "starsOption_other": "{{count}} نجمة",
+    "daysLabel": "المدة",
+    "daysUnit": "يوم",
+    "howOften": "التكرار",
+    "freq": {
+      "instant": "فوري",
+      "daily": "ملخص يومي",
+      "weekly": "ملخص أسبوعي",
+      "monthly": "ملخص شهري (أول كل شهر)"
+    },
+    "freqWeekly": "ملخص أسبوعي يوم {{day}}",
+    "weekday": "يوم الإرسال",
+    "instantHint": "يصل التنبيه لحظة وقوع الحدث.",
+    "scheduleHint": "يُرسل الملخص مرة واحدة صباح اليوم المحدد بتوقيت منشأتك، ولا يُرسل إذا لم يحدث شيء.",
+    "scope": "الاستبيانات المشمولة",
+    "scopeAll": "كل الاستبيانات",
+    "scopeSome": "استبيانات محددة",
+    "scopeCount_zero": "لا استبيانات",
+    "scopeCount_one": "استبيان واحد",
+    "scopeCount_two": "استبيانان",
+    "scopeCount_few": "{{count}} استبيانات",
+    "scopeCount_many": "{{count}} استبيانًا",
+    "scopeCount_other": "{{count}} استبيان",
+    "recipients": "المستلمون",
+    "recipientsCount_zero": "بلا مستلمين",
+    "recipientsCount_one": "مستلم واحد",
+    "recipientsCount_two": "مستلمان",
+    "recipientsCount_few": "{{count}} مستلمين",
+    "recipientsCount_many": "{{count}} مستلمًا",
+    "recipientsCount_other": "{{count}} مستلم",
+    "save": "حفظ التنبيه",
+    "create": "إنشاء التنبيه",
+    "logTitle": "سجل إرسال «{{name}}»",
+    "logDesc": "آخر 50 مرة أُرسل فيها هذا التنبيه.",
+    "logEmpty": "لم يُرسل هذا التنبيه بعد.",
+    "logStatus": {
+      "delivered_zero": "وصل",
+      "delivered_one": "وصل لشخص واحد",
+      "delivered_two": "وصل لشخصين",
+      "delivered_few": "وصل لـ {{count}} أشخاص",
+      "delivered_many": "وصل لـ {{count}} شخصًا",
+      "delivered_other": "وصل لـ {{count}} شخص",
+      "no_recipients": "لا يوجد مستلم نشط"
+    },
+    "emailSkipped": "البريد: لم يُرسل، خدمة البريد غير مربوطة بعد.",
+    "deleteTitle": "حذف «{{name}}»؟",
+    "deleteDesc": "سيتوقف التنبيه ويُحذف سجل إرساله. لا يمكن التراجع.",
+    "msg": {
+      "response_new": "«{{name}}»: مشاركة جديدة في «{{survey}}»",
+      "response_new_digest": "«{{name}}»: مشاركات جديدة: {{count}}",
+      "response_low": "«{{name}}»: تقييم {{stars}} من 5 في «{{survey}}»",
+      "response_low_digest": "«{{name}}»: تقييمات منخفضة: {{count}}",
+      "complaint_new": "«{{name}}»: شكوى جديدة {{pubId}} في «{{survey}}»",
+      "complaint_new_digest": "«{{name}}»: شكاوى جديدة: {{count}}",
+      "complaint_closed": "«{{name}}»: أُغلقت الشكوى {{pubId}}",
+      "complaint_closed_digest": "«{{name}}»: شكاوى أُغلقت: {{count}}",
+      "response_none_zero": "«{{name}}»: لا توجد مشاركات",
+      "response_none_one": "«{{name}}»: لا مشاركات منذ يوم",
+      "response_none_two": "«{{name}}»: لا مشاركات منذ يومين",
+      "response_none_few": "«{{name}}»: لا مشاركات منذ {{count}} أيام",
+      "response_none_many": "«{{name}}»: لا مشاركات منذ {{count}} يومًا",
+      "response_none_other": "«{{name}}»: لا مشاركات منذ {{count}} يوم",
+      "complaint_stale_zero": "«{{name}}»: شكاوى متأخرة: {{n}}",
+      "complaint_stale_one": "«{{name}}»: شكاوى مفتوحة منذ أكثر من يوم: {{n}}",
+      "complaint_stale_two": "«{{name}}»: شكاوى مفتوحة منذ أكثر من يومين: {{n}}",
+      "complaint_stale_few": "«{{name}}»: شكاوى مفتوحة منذ أكثر من {{count}} أيام: {{n}}",
+      "complaint_stale_many": "«{{name}}»: شكاوى مفتوحة منذ أكثر من {{count}} يومًا: {{n}}",
+      "complaint_stale_other": "«{{name}}»: شكاوى مفتوحة منذ أكثر من {{count}} يوم: {{n}}"
+    }
   }
 }

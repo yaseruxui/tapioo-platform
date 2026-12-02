@@ -35,6 +35,8 @@ writeFileSync(
   JSON.stringify(
     {
       version: 3,
+      // Scheduled alerts run once a day at 06:00 UTC (08:00 Cairo). Vercel sends CRON_SECRET as a bearer token.
+      crons: [{ path: "/api/cron/alerts", schedule: "0 6 * * *" }],
       routes: [
         { src: "/api/(.*)", dest: "/api" },
         { src: "/assets/(.*)", headers: { "cache-control": "public, max-age=31536000, immutable" }, continue: true },
