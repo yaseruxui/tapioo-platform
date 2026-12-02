@@ -211,7 +211,7 @@ export function RegisterPage() {
           <Field id="orgNameAr" label={t("register.orgName")} placeholder={t("register.orgPlaceholder")} autoComplete="organization" error={fieldErr("orgNameAr")} required />
           <Field id="name" label={t("register.name")} autoComplete="name" error={fieldErr("name")} required />
           <Field id="email" label={t("register.email")} type="email" dir="ltr" autoComplete="email" placeholder="name@example.com" error={fieldErr("email")} required />
-          <Field id="phone" label={t("register.phone")} type="tel" dir="ltr" autoComplete="tel" placeholder="+9665XXXXXXXX" error={fieldErr("phone")} />
+          <Field id="phone" label={t("register.phone")} type="tel" dir="ltr" autoComplete="tel" placeholder="+2010XXXXXXXX" error={fieldErr("phone")} />
           <Field
             id="password"
             label={t("register.password")}

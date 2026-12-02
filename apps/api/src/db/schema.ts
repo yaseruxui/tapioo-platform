@@ -24,7 +24,7 @@ export const customers = pgTable("customers", {
   privacyUrl: text("privacy_url"),
   termsUrl: text("terms_url"),
   /** Dates and times are shown in the organisation's zone, not the browser's (spec §12). */
-  timezone: text("timezone").notNull().default("Asia/Riyadh"),
+  timezone: text("timezone").notNull().default("Africa/Cairo"),
   plan: text("plan").notNull().default("basic"),
   featureFlags: jsonb("feature_flags").$type<Record<string, boolean>>().notNull().default({}),
   limits: jsonb("limits").$type<Record<string, number>>().notNull().default({}),
