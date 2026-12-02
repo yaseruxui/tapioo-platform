@@ -1,7 +1,14 @@
 import { ALL_PERMISSIONS, PERMISSIONS, QUESTION_TYPES } from "@tapioo/shared";
+import { sql } from "drizzle-orm";
 import { Hono } from "hono";
+import type { AppEnv } from "../lib/env.js";
 
-export const meta = new Hono()
+export const meta = new Hono<AppEnv>()
   .get("/health", (c) => c.json({ ok: true }))
+  // Confirms the API can reach the database; returns no data.
+  .get("/health/db", async (c) => {
+    await c.get("db").execute(sql`select 1`);
+    return c.json({ ok: true });
+  })
   .get("/meta/permissions", (c) => c.json({ groups: PERMISSIONS, total: ALL_PERMISSIONS.length }))
   .get("/meta/question-types", (c) => c.json({ types: QUESTION_TYPES }));

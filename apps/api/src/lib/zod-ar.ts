@@ -5,9 +5,9 @@ z.config({
   customError: (issue) => {
     switch (issue.code) {
       case "invalid_type":
-        return issue.input === undefined ? "هاد الحقل مطلوب" : "القيمة المدخلة غير صحيحة";
+        return issue.input === undefined ? "هذا الحقل مطلوب" : "القيمة المدخلة غير صحيحة";
       case "too_small":
-        return issue.origin === "string" ? `لازم يكون ${String(issue.minimum)} أحرف على الأقل` : `أقل قيمة مسموحة ${String(issue.minimum)}`;
+        return issue.origin === "string" ? `يجب ألا يقل عن ${String(issue.minimum)} أحرف على الأقل` : `أقل قيمة مسموحة ${String(issue.minimum)}`;
       case "too_big":
         return issue.origin === "string" ? `الحد الأقصى ${String(issue.maximum)} حرف` : `أعلى قيمة مسموحة ${String(issue.maximum)}`;
       case "invalid_format":

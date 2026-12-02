@@ -2,16 +2,66 @@ import "./lib/zod-ar.js";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
-import { notFound, toErrorResponse } from "./lib/errors.js";
+import type { RateLimiter } from "./auth/rate-limit.js";
+import { loadSession } from "./auth/session.js";
+import type { Db } from "./db/client.js";
+import type { AppEnv } from "./lib/env.js";
+import { HttpError, notFound, toErrorResponse } from "./lib/errors.js";
+import { account } from "./routes/account.js";
+import { authRoutes } from "./routes/auth.js";
 import { meta } from "./routes/meta.js";
 import { scoring } from "./routes/scoring.js";
 
-export function createApp(opts: { appOrigin?: string } = {}) {
-  const app = new Hono().basePath("/api");
+export interface AppOptions {
+  db: Db;
+  /** Origin of the dashboard. Requests that change data must come from it. */
+  appOrigin?: string;
+  secureCookies?: boolean;
+  limiter?: RateLimiter;
+}
+
+const UNSAFE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+function safeHost(origin: string): string | null {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return null;
+  }
+}
+
+export function createApp(opts: AppOptions) {
+  const appOrigin = opts.appOrigin ?? "http://localhost:5173";
+  const app = new Hono<AppEnv>().basePath("/api");
+
   app.use("*", secureHeaders());
-  app.use("*", cors({ origin: opts.appOrigin ?? "http://localhost:5173", credentials: true }));
+  app.use("*", cors({ origin: appOrigin, credentials: true }));
+
+  // CSRF: the session cookie is SameSite=Lax, and on top of that a browser
+  // request that changes data must come from the dashboard's origin, or from
+  // the same origin the API is served on (dashboard and API share a host when deployed).
+  app.use("*", async (c, next) => {
+    const origin = c.req.header("origin");
+    const host = c.req.header("x-forwarded-host") ?? c.req.header("host");
+    const sameHost = origin !== undefined && host !== undefined && safeHost(origin) === host;
+    if (UNSAFE.has(c.req.method) && origin && origin !== appOrigin && !sameHost) {
+      throw new HttpError(403, "permission_error", "bad_origin", "الطلب صادر من مصدر غير معروف");
+    }
+    await next();
+  });
+
+  app.use("*", async (c, next) => {
+    c.set("db", opts.db);
+    c.set("secureCookies", opts.secureCookies ?? appOrigin.startsWith("https://"));
+    c.set("session", await loadSession(opts.db, c));
+    await next();
+  });
+
   app.route("/", meta);
   app.route("/", scoring);
+  app.route("/", authRoutes(opts.limiter));
+  app.route("/", account);
+
   app.notFound(() => {
     throw notFound("المسار");
   });

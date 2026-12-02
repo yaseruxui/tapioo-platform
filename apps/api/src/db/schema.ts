@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { boolean, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /** Phase 1 tables: organisation, users, grants, brand theme, sessions, activity log (spec §6). */
 
@@ -17,14 +17,14 @@ export const customers = pgTable("customers", {
   orgNameAr: text("org_name_ar").notNull(),
   orgNameEn: text("org_name_en"),
   sector: text("sector"),
-  country: text("country").notNull().default("SA"),
+  country: text("country").notNull().default("EG"),
   city: text("city"),
   vatNumber: text("vat_number"),
   address: text("address"),
   privacyUrl: text("privacy_url"),
   termsUrl: text("terms_url"),
   /** Dates and times are shown in the organisation's zone, not the browser's (spec §12). */
-  timezone: text("timezone").notNull().default("Asia/Riyadh"),
+  timezone: text("timezone").notNull().default("Africa/Cairo"),
   plan: text("plan").notNull().default("basic"),
   featureFlags: jsonb("feature_flags").$type<Record<string, boolean>>().notNull().default({}),
   limits: jsonb("limits").$type<Record<string, number>>().notNull().default({}),
@@ -50,46 +50,61 @@ export const users = pgTable(
     marketingOptIn: boolean("marketing_opt_in").notNull().default(false),
     ...timestamps,
   },
-  (t) => [uniqueIndex("users_email_idx").on(t.email)],
+  // Emails are stored lowercased, so this unique index is case-insensitive in practice.
+  (t) => [uniqueIndex("users_email_idx").on(t.email), index("users_customer_idx").on(t.customerId)],
 );
 
-export const grants = pgTable("grants", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  resourceType: resourceType("resource_type").notNull(),
-  /** null = ALL resources of this type, including future ones. */
-  resourceId: uuid("resource_id"),
-  permissions: text("permissions").array().notNull().default([]),
-  ...timestamps,
-});
+export const grants = pgTable(
+  "grants",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    resourceType: resourceType("resource_type").notNull(),
+    /** null = ALL resources of this type, including future ones. */
+    resourceId: uuid("resource_id"),
+    permissions: text("permissions").array().notNull().default([]),
+    ...timestamps,
+  },
+  (t) => [index("grants_user_idx").on(t.userId)],
+);
 
 export const brandThemes = pgTable("brand_themes", {
   customerId: uuid("customer_id").primaryKey().references(() => customers.id, { onDelete: "cascade" }),
   logoUrl: text("logo_url"),
   faviconUrl: text("favicon_url"),
   fontAr: text("font_ar").notNull().default("IBM Plex Sans Arabic"),
-  fontEn: text("font_en").notNull().default("Inter"),
+  fontEn: text("font_en").notNull().default("IBM Plex Sans Arabic"),
   colors: jsonb("colors").$type<Record<string, string>>().notNull().default({}),
   ...timestamps,
 });
 
-export const sessions = pgTable("sessions", {
-  /** SHA-256 of the cookie token; the raw token is never stored. */
-  id: text("id").primaryKey(),
-  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const sessions = pgTable(
+  "sessions",
+  {
+    /** SHA-256 of the cookie token; the raw token is never stored. */
+    id: text("id").primaryKey(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    userAgent: text("user_agent"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
 
-export const activityLog = pgTable("activity_log", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
-  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
-  action: text("action").notNull(),
-  target: text("target"),
-  details: jsonb("details"),
-  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const activityLog = pgTable(
+  "activity_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    action: text("action").notNull(),
+    target: text("target"),
+    details: jsonb("details"),
+    ip: text("ip"),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("activity_customer_at_idx").on(t.customerId, t.at)],
+);
 
 export const customersRelations = relations(customers, ({ many, one }) => ({
   users: many(users),

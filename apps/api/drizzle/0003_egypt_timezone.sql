@@ -1,0 +1,1 @@
+ALTER TABLE "customers" ALTER COLUMN "timezone" SET DEFAULT 'Africa/Cairo';

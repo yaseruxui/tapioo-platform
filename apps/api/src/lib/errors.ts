@@ -16,7 +16,7 @@ export class HttpError extends Error {
 }
 
 export const notFound = (what = "المورد") => new HttpError(404, "not_found", "not_found", `${what} غير موجود`);
-export const forbidden = () => new HttpError(403, "permission_error", "forbidden", "ما عندك صلاحية لهاد الإجراء");
+export const forbidden = () => new HttpError(403, "permission_error", "forbidden", "ليس لديك صلاحية لهذا الإجراء");
 
 /** Every error leaves the API as { error: { type, code, message, param, details } }. */
 export function toErrorResponse(err: unknown, c: Context) {
@@ -38,6 +38,6 @@ export function toErrorResponse(err: unknown, c: Context) {
     return c.json(body, err.status);
   }
   console.error(err);
-  const body: ApiError = { error: { type: "server_error", code: "internal", message: "صار خطأ غير متوقع، جرّب مرة تانية" } };
+  const body: ApiError = { error: { type: "server_error", code: "internal", message: "حدث خطأ غير متوقع، حاول مرة أخرى" } };
   return c.json(body, 500);
 }

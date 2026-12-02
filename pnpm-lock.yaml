@@ -8,6 +8,9 @@ importers:
 
   .:
     devDependencies:
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       turbo:
         specifier: ^2.5.0
         version: 2.11.13
@@ -25,7 +28,7 @@ importers:
         version: link:../../packages/shared
       drizzle-orm:
         specifier: ^0.44.0
-        version: 0.44.7(postgres@3.4.10)
+        version: 0.44.7(@electric-sql/pglite@0.6.1)(postgres@3.4.10)
       hono:
         specifier: ^4.9.0
         version: 4.13.23
@@ -36,6 +39,9 @@ importers:
         specifier: ^4.1.0
         version: 4.6.7
     devDependencies:
+      '@electric-sql/pglite':
+        specifier: ^0.6.1
+        version: 0.6.1
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.7
@@ -223,6 +229,9 @@ packages:
 
   '@drizzle-team/brocli@0.10.2':
     resolution: {integrity: sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w==}
+
+  '@electric-sql/pglite@0.6.1':
+    resolution: {integrity: sha512-vdKk6mgzw8uqouCyPa20eNhPafF1OI5LXTvdWBj2plJhDHT2j5ohDdVdZUClJrWwU5MZZB018z68qZec/JmjRw==}
 
   '@esbuild-kit/core-utils@3.3.2':
     resolution: {integrity: sha512-sPRAnw9CdSsRmEtnsl2WXWdyquogVpB3yZ3dgwJfe8zrOzTsV7cJvmwrKVa+0ma5BoiGJ+BoqkMvawbayKUsqQ==}
@@ -2566,6 +2575,8 @@ snapshots:
 
   '@drizzle-team/brocli@0.10.2': {}
 
+  '@electric-sql/pglite@0.6.1': {}
+
   '@esbuild-kit/core-utils@3.3.2':
     dependencies:
       esbuild: 0.18.20
@@ -3953,8 +3964,9 @@ snapshots:
       esbuild: 0.25.12
       tsx: 4.23.15
 
-  drizzle-orm@0.44.7(postgres@3.4.10):
+  drizzle-orm@0.44.7(@electric-sql/pglite@0.6.1)(postgres@3.4.10):
     optionalDependencies:
+      '@electric-sql/pglite': 0.6.1
       postgres: 3.4.10
 
   electron-to-chromium@1.5.497: {}

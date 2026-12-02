@@ -1,10 +1,24 @@
-import { createRootRoute, createRoute, createRouter, Outlet, redirect } from "@tanstack/react-router";
+import type { QueryClient } from "@tanstack/react-query";
+import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Shell } from "@/components/Shell";
 import { applyDocumentLang, langFromPath } from "@/i18n";
-import { NAV } from "@/lib/nav";
-import { PlaceholderPage, SignInPage, SurveysPage } from "@/routes/pages";
+import { meQuery } from "@/lib/auth";
+import { NAV, type NavItem } from "@/lib/nav";
+import { RegisterPage, SignInPage } from "@/routes/auth-pages";
+import { BrandPage } from "@/routes/brand";
+import { EmployeesPage } from "@/routes/employees";
+import { PlaceholderPage, SurveysPage } from "@/routes/pages";
+import { SettingsPage } from "@/routes/settings";
+
+/** Pages that are built; every other nav item shows what its phase will add. */
+const PAGES: Partial<Record<NavItem["key"], () => React.ReactNode>> = {
+  surveys: SurveysPage,
+  employees: EmployeesPage,
+  brand: BrandPage,
+  settings: SettingsPage,
+};
 
 function Root() {
   const { i18n } = useTranslation();
@@ -21,35 +35,80 @@ function Root() {
   return <Outlet />;
 }
 
-const rootRoute = createRootRoute({ component: Root });
+const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({ component: Root });
+
+/** Only allow redirects back to our own paths. */
+export function safeRedirect(target: unknown, fallback: string): string {
+  return typeof target === "string" && target.startsWith("/") && !target.startsWith("//") ? target : fallback;
+}
 
 /** Builds the same tree for Arabic (/) and English (/en). */
 function localeTree(prefix: "" | "/en") {
-  const signIn = createRoute({ getParentRoute: () => rootRoute, path: `${prefix}/sign-in`, component: SignInPage });
-  const shell = createRoute({ getParentRoute: () => rootRoute, id: `shell${prefix || "-ar"}`, component: Shell });
+  const home = `${prefix}/surveys`;
+
+  // Signed-in users skip the auth pages.
+  const guestOnly = async ({ context }: { context: { queryClient: QueryClient } }) => {
+    const me = await context.queryClient.ensureQueryData(meQuery);
+    if (me) throw redirect({ href: home });
+  };
+  const validateSearch = (s: Record<string, unknown>) => ({ redirect: typeof s.redirect === "string" ? s.redirect : undefined });
+
+  const signIn = createRoute({
+    getParentRoute: () => rootRoute,
+    path: `${prefix}/sign-in`,
+    validateSearch,
+    beforeLoad: guestOnly,
+    component: SignInPage,
+  });
+  const register = createRoute({
+    getParentRoute: () => rootRoute,
+    path: `${prefix}/register`,
+    beforeLoad: guestOnly,
+    component: RegisterPage,
+  });
+
+  // Everything inside the dashboard needs a session.
+  const shell = createRoute({
+    getParentRoute: () => rootRoute,
+    id: `shell${prefix || "-ar"}`,
+    beforeLoad: async ({ context, location }) => {
+      const me = await context.queryClient.ensureQueryData(meQuery);
+      if (!me) throw redirect({ href: `${prefix}/sign-in?redirect=${encodeURIComponent(location.href)}` });
+      return { me };
+    },
+    component: Shell,
+  });
   const index = createRoute({
     getParentRoute: () => rootRoute,
     path: prefix || "/",
     beforeLoad: () => {
-      throw redirect({ href: `${prefix}/surveys` });
+      throw redirect({ href: home });
     },
   });
   const pages = NAV.map((item) =>
     createRoute({
       getParentRoute: () => shell,
       path: `${prefix}${item.path}`,
-      component: item.key === "surveys" ? SurveysPage : PlaceholderPage,
+      component: PAGES[item.key] ?? PlaceholderPage,
     }),
   );
-  return [index, signIn, shell.addChildren(pages)];
+  return [index, signIn, register, shell.addChildren(pages)];
 }
 
 const routeTree = rootRoute.addChildren([...localeTree(""), ...localeTree("/en")]);
 
-export const router = createRouter({ routeTree, defaultPreload: "intent" });
+export function createAppRouter(queryClient: QueryClient) {
+  return createRouter({ routeTree, context: { queryClient }, defaultPreload: "intent", defaultPreloadStaleTime: 0 });
+}
+
+export let router: ReturnType<typeof createAppRouter>;
+export function initRouter(queryClient: QueryClient) {
+  router = createAppRouter(queryClient);
+  return router;
+}
 
 declare module "@tanstack/react-router" {
   interface Register {
-    router: typeof router;
+    router: ReturnType<typeof createAppRouter>;
   }
 }

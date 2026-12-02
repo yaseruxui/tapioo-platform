@@ -19,7 +19,26 @@ pnpm test        # كل الاختبارات
 pnpm dev         # app على 5173 و api على 8787
 ```
 
-انسخ `apps/api/.env.example` لـ `apps/api/.env` وحط رابط Postgres.
+انسخ `apps/api/.env.example` لـ `apps/api/.env` وحط رابط Postgres، وبعدين:
+
+```bash
+pnpm --filter @tapioo/api db:migrate   # تطبيق الـ migrations
+```
+
+### قاعدة البيانات
+
+- **التطوير:** مشروع Supabase اسمه `tapioo-dev` (فرانكفورت). الـ migrations بـ `apps/api/drizzle/` انطبقت عليه، وRLS مفعّل على كل الجداول بدون policies، فما حدا بيوصل للبيانات من مفاتيح Supabase العامة. الـ API بيتصل مباشرة بـ Postgres وبيعمل فحص الصلاحيات بنفسه.
+- رابط الاتصال (`DATABASE_URL`) بتاخده من لوحة Supabase: Connect ← Session pooler. **ما بينحط بالريبو.**
+- **الاختبارات** بتشتغل على PGlite (Postgres كامل بالذاكرة) مع نفس الـ migrations، فما بتحتاج سيرفر.
+- **الإنتاج:** لازم يكون داخل السعودية (PDPL). الكود Postgres عادي، فالنقل ما بيحتاج تغيير.
+
+### تسجيل الدخول
+
+- كلمات السر بـ scrypt (من `node:crypto`)، والجلسة كوكي `HttpOnly` و`SameSite=Lax` لمدة 30 يوم، وبالقاعدة بينحفظ hash التوكن بس.
+- حماية CSRF بالتحقق من `Origin` على أي طلب بيغيّر بيانات.
+- 10 محاولات دخول كل 15 دقيقة لكل بريد وIP.
+- نفس رسالة الخطأ للبريد الغلط وكلمة السر الغلط.
+- كل تسجيل وخروج ودخول بينسجل بـ `activity_log`.
 
 ## قرارات مهمة
 
