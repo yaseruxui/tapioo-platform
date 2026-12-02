@@ -8,7 +8,8 @@ export type Schema = typeof schema;
 export type Db = PgDatabase<PgQueryResultHKT, Schema>;
 
 export function createDb(url: string): Db {
-  const client = postgres(url, { prepare: false, max: 10 });
+  // prepare:false works with Supabase/Supavisor transaction pooling.
+  const client = postgres(url, { prepare: false, max: Number(process.env.DB_POOL_MAX ?? 10) });
   return drizzlePg(client, { schema }) as unknown as Db;
 }
 

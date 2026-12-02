@@ -21,6 +21,14 @@ export interface AppOptions {
 
 const UNSAFE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
+function safeHost(origin: string): string | null {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return null;
+  }
+}
+
 export function createApp(opts: AppOptions) {
   const appOrigin = opts.appOrigin ?? "http://localhost:5173";
   const app = new Hono<AppEnv>().basePath("/api");
@@ -29,10 +37,13 @@ export function createApp(opts: AppOptions) {
   app.use("*", cors({ origin: appOrigin, credentials: true }));
 
   // CSRF: the session cookie is SameSite=Lax, and on top of that a browser
-  // request that changes data must carry our own Origin.
+  // request that changes data must come from the dashboard's origin, or from
+  // the same origin the API is served on (dashboard and API share a host when deployed).
   app.use("*", async (c, next) => {
     const origin = c.req.header("origin");
-    if (UNSAFE.has(c.req.method) && origin && origin !== appOrigin) {
+    const host = c.req.header("x-forwarded-host") ?? c.req.header("host");
+    const sameHost = origin !== undefined && host !== undefined && safeHost(origin) === host;
+    if (UNSAFE.has(c.req.method) && origin && origin !== appOrigin && !sameHost) {
       throw new HttpError(403, "permission_error", "bad_origin", "الطلب جاي من مصدر غير معروف");
     }
     await next();

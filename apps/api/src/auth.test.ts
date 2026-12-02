@@ -144,6 +144,15 @@ describe("sign in / me / sign out", () => {
 });
 
 describe("CSRF", () => {
+  it("allows a same-host request (dashboard and API on one deployment)", async () => {
+    const res = await app.request("http://tapioo.example.com/api/customers/register", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "https://tapioo.example.com", host: "tapioo.example.com" },
+      body: JSON.stringify(demo),
+    });
+    expect(res.status).toBe(201);
+  });
+
   it("blocks a data-changing request from another origin", async () => {
     const res = await app.request("/api/customers/register", {
       method: "POST",
