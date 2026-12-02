@@ -1,0 +1,134 @@
+import { checkSubmission, scoreResponse, submitBodySchema, toScoringQuestions, type AnswerValue } from "@tapioo/shared";
+import { count, eq } from "drizzle-orm";
+import { Hono } from "hono";
+import { RateLimiter } from "../auth/rate-limit.js";
+import type { Db } from "../db/client.js";
+import { brandThemes, customers, results, shareLinks, surveys } from "../db/schema.js";
+import type { AppEnv } from "../lib/env.js";
+import { HttpError, notFound } from "../lib/errors.js";
+import { DEFAULT_BRAND_COLORS } from "./account.js";
+import { newPubId } from "./surveys.js";
+
+const SOURCES = new Set(["LINK", "QR", "NFC", "EMBED", "EMAIL"]);
+
+async function resolve(db: Db, code: string) {
+  if (!/^[a-z0-9]{4,12}$/.test(code)) throw notFound("الاستبيان");
+  const [row] = await db
+    .select({ survey: surveys, customer: customers, brand: brandThemes })
+    .from(shareLinks)
+    .innerJoin(surveys, eq(surveys.id, shareLinks.surveyId))
+    .innerJoin(customers, eq(customers.id, surveys.customerId))
+    .leftJoin(brandThemes, eq(brandThemes.customerId, customers.id))
+    .where(eq(shareLinks.code, code))
+    .limit(1);
+  if (!row) throw notFound("الاستبيان");
+  return row;
+}
+
+/** Why a survey can't take answers right now, or null when it can. */
+async function closedReason(db: Db, s: typeof surveys.$inferSelect) {
+  if (s.status === "DRAFT") return "not_launched";
+  if (s.status === "COMPLETE") return "complete";
+  if (s.endDate && s.endDate.getTime() < Date.now()) return "ended";
+  if (s.maxResults) {
+    const [r] = await db.select({ n: count() }).from(results).where(eq(results.surveyId, s.id));
+    if ((r?.n ?? 0) >= s.maxResults) return "full";
+  }
+  return null;
+}
+
+export function participantRoutes(limiter = new RateLimiter(20, 10 * 60_000)) {
+  return new Hono<AppEnv>()
+    .get("/p/:code", async (c) => {
+      const db = c.get("db");
+      const row = await resolve(db, c.req.param("code"));
+      const brand = {
+        fontAr: row.brand?.fontAr ?? "IBM Plex Sans Arabic",
+        fontEn: row.brand?.fontEn ?? "IBM Plex Sans Arabic",
+        colors: { ...DEFAULT_BRAND_COLORS, ...(row.brand?.colors ?? {}) },
+        logoUrl: row.brand?.logoUrl ?? null,
+      };
+      const org = { nameAr: row.customer.orgNameAr, nameEn: row.customer.orgNameEn };
+      const closed = await closedReason(db, row.survey);
+      // A closed survey still shows the business's own look (Mojarib bug #20 showed a bare error).
+      if (closed) return c.json({ closed, org, brand });
+      const content = row.survey.content;
+      return c.json({
+        closed: null,
+        org,
+        brand,
+        survey: {
+          title: content.title,
+          language: content.language,
+          sections: content.sections.map((s) => ({
+            id: s.id,
+            title: s.title,
+            next: s.next,
+            // Never send option scores or weights to the respondent.
+            questions: s.questions.map(({ weight: _w, isClassification: _c, ...q }) => ({
+              ...q,
+              options: q.options?.map(({ scorePercent: _s, ...o }) => o),
+            })),
+          })),
+          pages: content.pages,
+          google: content.google,
+          settings: { progressBar: content.settings.progressBar, allowBack: content.settings.allowBack },
+        },
+      });
+    })
+
+    .post("/p/:code/submit", async (c) => {
+      const db = c.get("db");
+      const code = c.req.param("code");
+      const ip = c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+      const wait = limiter.hit(`${code}|${ip}`);
+      if (wait > 0) {
+        c.header("Retry-After", String(wait));
+        throw new HttpError(429, "rate_limit_error", "too_many_attempts", "محاولات كثيرة، حاول بعد قليل");
+      }
+      const row = await resolve(db, code);
+      const closed = await closedReason(db, row.survey);
+      if (closed) throw new HttpError(410, "conflict", "survey_closed", "هذا الاستبيان لا يستقبل ردودًا حاليًا");
+
+      const body = submitBodySchema.parse(await c.req.json());
+      const content = row.survey.content;
+      if (content.language !== "both" && body.language !== content.language) {
+        throw new HttpError(422, "validation_error", "invalid_input", "لغة غير مدعومة", "language");
+      }
+      const problem = checkSubmission(content, body.answers);
+      if (problem) throw new HttpError(422, "validation_error", "invalid_answer", problem.message, problem.questionId);
+      const needsConsent = content.sections.some((s) =>
+        s.questions.some((q) => q.type === "PERSONAL_DATA" && q.consent && body.answers[q.id] && Object.values(body.answers[q.id] as object).some((v) => String(v).trim())),
+      );
+      if (needsConsent && !body.consent) {
+        throw new HttpError(422, "validation_error", "consent_required", "يجب الموافقة قبل إرسال بيانات التواصل", "consent");
+      }
+
+      // Keep only answers to real questions; the score is always computed here, never trusted from the client.
+      const known = new Set(content.sections.flatMap((s) => s.questions.map((q) => q.id)));
+      const answers = Object.fromEntries(Object.entries(body.answers).filter(([k]) => known.has(k)));
+      const { score } = scoreResponse(toScoringQuestions(content), answers as Record<string, AnswerValue>);
+      const sourceParam = (c.req.query("source") ?? "LINK").toUpperCase();
+      const source = SOURCES.has(sourceParam) ? sourceParam : "LINK";
+
+      for (let i = 0; ; i++) {
+        try {
+          const [r] = await db
+            .insert(results)
+            .values({
+              pubId: newPubId("RES"),
+              surveyId: row.survey.id,
+              customerId: row.customer.id,
+              language: body.language,
+              source,
+              score,
+              answers,
+            })
+            .returning({ pubId: results.pubId });
+          return c.json({ ok: true, pubId: r!.pubId }, 201);
+        } catch (e) {
+          if (i >= 4) throw e;
+        }
+      }
+    });
+}

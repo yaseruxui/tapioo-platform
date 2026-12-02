@@ -9,6 +9,8 @@ import type { AppEnv } from "./lib/env.js";
 import { HttpError, notFound, toErrorResponse } from "./lib/errors.js";
 import { account } from "./routes/account.js";
 import { authRoutes } from "./routes/auth.js";
+import { participantRoutes } from "./routes/participant.js";
+import { surveyRoutes } from "./routes/surveys.js";
 import { meta } from "./routes/meta.js";
 import { scoring } from "./routes/scoring.js";
 
@@ -18,6 +20,7 @@ export interface AppOptions {
   appOrigin?: string;
   secureCookies?: boolean;
   limiter?: RateLimiter;
+  participantLimiter?: RateLimiter;
 }
 
 const UNSAFE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -61,6 +64,8 @@ export function createApp(opts: AppOptions) {
   app.route("/", scoring);
   app.route("/", authRoutes(opts.limiter));
   app.route("/", account);
+  app.route("/", surveyRoutes);
+  app.route("/", participantRoutes(opts.participantLimiter));
 
   app.notFound(() => {
     throw notFound("المسار");

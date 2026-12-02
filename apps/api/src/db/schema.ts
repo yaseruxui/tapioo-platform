@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
-import { boolean, index, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import type { SurveyContent } from "@tapioo/shared";
+import { boolean, index, integer, jsonb, pgEnum, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /** Phase 1 tables: organisation, users, grants, brand theme, sessions, activity log (spec §6). */
 
@@ -104,6 +105,64 @@ export const activityLog = pgTable(
     at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("activity_customer_at_idx").on(t.customerId, t.at)],
+);
+
+export const surveyType = pgEnum("survey_type", ["BASIC", "GMB_STANDARD", "GMB_INTEGRATION", "EMAIL"]);
+export const surveyStatus = pgEnum("survey_status", ["DRAFT", "LAUNCHING", "COMPLETE"]);
+
+/** Phase 2: a survey stores its editable content as one validated JSON document (shared surveyContentSchema). */
+export const surveys = pgTable(
+  "surveys",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Public number shown to people, e.g. SVR-482913. */
+    pubId: text("pub_id").notNull(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+    type: surveyType("type").notNull(),
+    status: surveyStatus("status").notNull().default("DRAFT"),
+    name: text("name").notNull(),
+    content: jsonb("content").$type<SurveyContent>().notNull(),
+    pinned: boolean("pinned").notNull().default(false),
+    endDate: timestamp("end_date", { withTimezone: true }),
+    maxResults: integer("max_results"),
+    launchedAt: timestamp("launched_at", { withTimezone: true }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("surveys_pub_idx").on(t.pubId), index("surveys_customer_idx").on(t.customerId)],
+);
+
+/** Short public link for a survey (one default link per survey for now; per level later). */
+export const shareLinks = pgTable(
+  "share_links",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    surveyId: uuid("survey_id").notNull().references(() => surveys.id, { onDelete: "cascade" }),
+    code: text("code").notNull(),
+    source: text("source").notNull().default("LINK"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("share_links_code_idx").on(t.code), index("share_links_survey_idx").on(t.surveyId)],
+);
+
+export const results = pgTable(
+  "results",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    pubId: text("pub_id").notNull(),
+    surveyId: uuid("survey_id").notNull().references(() => surveys.id, { onDelete: "cascade" }),
+    customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+    language: text("language").notNull(),
+    source: text("source").notNull().default("LINK"),
+    platform: text("platform").notNull().default("TAPIOO"),
+    /** Weighted score 0–5, computed on the server. null when nothing scorable was answered. */
+    score: real("score"),
+    answers: jsonb("answers").$type<Record<string, unknown>>().notNull(),
+    viewed: boolean("viewed").notNull().default(false),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("results_pub_idx").on(t.pubId), index("results_survey_at_idx").on(t.surveyId, t.submittedAt)],
 );
 
 export const customersRelations = relations(customers, ({ many, one }) => ({

@@ -36,6 +36,13 @@
       "when": 1796235376561,
       "tag": "0004_egypt_country",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796237035127,
+      "tag": "0005_surveys",
+      "breakpoints": true
     }
   ]
 }

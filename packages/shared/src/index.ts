@@ -4,3 +4,4 @@ export * from "./nps.js";
 export * from "./placeholders.js";
 export * from "./permissions.js";
 export * from "./errors.js";
+export * from "./survey.js";
