@@ -1,0 +1,104 @@
+{
+  "app": { "name": "Tapioo", "title": "Tapioo | Dashboard", "tagline": "Customer feedback, in one tap" },
+  "groups": { "experience": "Customer experience", "operations": "Operations", "organization": "Organization" },
+  "nav": {
+    "surveys": "Surveys",
+    "stands": "Stands",
+    "alerts": "Smart alerts",
+    "complaints": "Complaints",
+    "notifications": "Notifications",
+    "employees": "Employees",
+    "brand": "Brand theme",
+    "settings": "Account settings"
+  },
+  "header": { "toggleSidebar": "Toggle sidebar", "language": "العربية", "notifications": "Notifications", "home": "Home" },
+  "user": {
+    "demoName": "Demo account",
+    "demoOrg": "Demo business",
+    "settings": "Account settings",
+    "brand": "Brand theme",
+    "help": "Help",
+    "signOut": "Sign out"
+  },
+  "common": { "phase": "Phase {{n}}", "soon": "Soon", "noData": "No data yet" },
+  "surveys": {
+    "subtitle": "Create surveys, link them to stands and QR codes, and follow customer feedback as it arrives.",
+    "create": "New survey",
+    "stats": {
+      "active": "Active surveys",
+      "responses": "Responses this month",
+      "rating": "Average rating",
+      "nps": "NPS"
+    },
+    "tabs": { "all": "All", "active": "Active", "draft": "Draft", "complete": "Complete" },
+    "empty": "You have no surveys yet",
+    "emptyHint": "Pick a type for your first survey below. You can change everything before launch.",
+    "steps": {
+      "title": "How Tapioo works",
+      "one": "Create your survey",
+      "oneHint": "Questions, branching and score weights",
+      "two": "Link it to a stand or QR",
+      "twoHint": "Customers scan with their phone and answer",
+      "three": "Follow the results",
+      "threeHint": "Analytics, alerts and complaints"
+    },
+    "types": {
+      "title": "Survey types",
+      "BASIC": "Standard survey",
+      "BASIC_hint": "Fully flexible: every question type, sections and branching.",
+      "GMB_STANDARD": "Google Maps standard",
+      "GMB_STANDARD_hint": "3 fixed questions plus a Google review button for every customer.",
+      "GMB_INTEGRATION": "Google Maps integration",
+      "GMB_INTEGRATION_hint": "Import Google reviews and reply with AI.",
+      "EMAIL": "Email survey",
+      "EMAIL_hint": "Email invitations with open and response tracking.",
+      "start": "Start"
+    }
+  },
+  "modules": {
+    "inPhase": "This page will be built in phase {{n}}. Here is what it will include:",
+    "stands": {
+      "desc": "NFC and QR tools in your store: scans, daily averages, and changing the destination without reprinting.",
+      "items": ["Stand list with location, holder and status", "Change any stand's destination link", "Analytics: total scans, top performer, daily average", "Activate, deactivate and export"]
+    },
+    "alerts": {
+      "desc": "Email alerts when something matters: a low rating, a stand nobody scanned, a complaint that's taking too long.",
+      "items": ["Events for surveys, stands, complaints and Google", "Instant, daily, weekly or monthly", "Email preview in Arabic and English", "Send log for every alert"]
+    },
+    "complaints": {
+      "desc": "A Kanban board to follow customer complaints from open to resolved.",
+      "items": ["Opened automatically from low ratings, or manually", "Open → On hold → Resolved → Closed", "Comments with mentions and attachments", "Full activity log"]
+    },
+    "notifications": {
+      "desc": "All your account activity in one place.",
+      "items": ["All / Unread / Read", "Daily digest per survey", "Mark all as read"]
+    },
+    "employees": {
+      "desc": "Add your team and decide what each person can see and do.",
+      "items": ["Email invites with invited / active status", "28 permissions across 4 areas", "Grant specific surveys or stands, or all", "Disable or remove an employee"]
+    },
+    "brand": {
+      "desc": "Your logo, colors and fonts on every survey, applied instantly to live surveys.",
+      "items": ["Logo and favicon", "Arabic and English fonts", "Container, button and text colors", "Live mobile and desktop preview"]
+    },
+    "settings": {
+      "desc": "Your business details, account and notification preferences.",
+      "items": ["Business name in Arabic and English, sector, VAT number", "Change email, phone and password", "Notification preferences", "Delete personal data (PDPL)"]
+    }
+  },
+  "signIn": {
+    "title": "Welcome back",
+    "subtitle": "Sign in to follow your customers' feedback.",
+    "email": "Email",
+    "password": "Password",
+    "forgot": "Forgot password?",
+    "submit": "Sign in",
+    "google": "Continue with Google",
+    "or": "or",
+    "noAccount": "No account yet?",
+    "register": "Register your business",
+    "notWired": "Sign-in isn't connected to the server yet (phase 1, next step).",
+    "panelTitle": "Know what your customers think, before they post it on Google.",
+    "panelPoints": ["Smart surveys over NFC and QR", "AI replies to Google reviews", "Alerts and complaints in one place"]
+  }
+}

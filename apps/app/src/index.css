@@ -1,0 +1,89 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Tapioo brand: navy ink + the logo's blue→cyan and green gradients. */
+:root {
+  --radius: 0.75rem;
+  --background: #f5f7fb;
+  --foreground: #0f1b2d;
+  --card: #ffffff;
+  --card-foreground: #0f1b2d;
+  --popover: #ffffff;
+  --popover-foreground: #0f1b2d;
+  --primary: #2f6bfb;
+  --primary-foreground: #ffffff;
+  --secondary: #eef3fb;
+  --secondary-foreground: #0f1b2d;
+  --muted: #eef2f8;
+  --muted-foreground: #5b6b82;
+  --accent: #eaf1ff;
+  --accent-foreground: #1d4ed8;
+  --destructive: #e5484d;
+  --border: #e2e8f0;
+  --input: #d7dfea;
+  --ring: #2f6bfb;
+  --success: #1ec88a;
+  --warning: #f5a524;
+  --star: #f5b301;
+
+  --sidebar: #0a1220;
+  --sidebar-foreground: #c7d2e3;
+  --sidebar-primary: #2f6bfb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #16233b;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1b2840;
+  --sidebar-ring: #2f6bfb;
+
+  --brand-gradient: linear-gradient(135deg, #4536f1 0%, #2884fc 45%, #1ebff4 70%, #1ed68f 100%);
+}
+
+@theme inline {
+  /* One family everywhere, Arabic and English: IBM Plex Sans Arabic. */
+  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-display: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-star: var(--star);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground antialiased; font-family: var(--font-sans); }
+  h1, h2, h3 { font-family: var(--font-display); }
+}
+
+.bg-brand-gradient { background-image: var(--brand-gradient); }
+.text-brand-gradient { background-image: var(--brand-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
