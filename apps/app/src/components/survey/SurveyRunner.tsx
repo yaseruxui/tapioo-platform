@@ -126,12 +126,12 @@ function ScaleInput({ q, value, onChange, lang }: { q: RunnerQuestion; value: An
   const max = q.max ?? 10;
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap justify-center gap-1.5" dir="ltr" role="radiogroup">
+      <div className="grid gap-1" dir="ltr" role="radiogroup" style={{ gridTemplateColumns: `repeat(${max - lo + 1}, minmax(0, 1fr))` }}>
         {Array.from({ length: max - lo + 1 }, (_, i) => i + lo).map((n) => {
           const on = value === n;
           return (
             <button key={n} type="button" role="radio" aria-checked={on} onClick={() => onChange(n)}
-              className="grid size-10 place-items-center rounded-lg border text-sm font-semibold transition"
+              className="grid h-11 min-w-0 place-items-center rounded-lg border text-sm font-semibold tabular-nums transition"
               style={on ? { background: "var(--s-primary)", color: "var(--s-button-text)", borderColor: "var(--s-primary)" } : { borderColor: "color-mix(in srgb, var(--s-text) 15%, transparent)" }}>
               {n}
             </button>

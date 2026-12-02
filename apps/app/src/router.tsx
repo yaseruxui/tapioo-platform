@@ -9,7 +9,10 @@ import { NAV, type NavItem } from "@/lib/nav";
 import { RegisterPage, SignInPage } from "@/routes/auth-pages";
 import { BrandPage } from "@/routes/brand";
 import { EmployeesPage } from "@/routes/employees";
-import { PlaceholderPage, SurveysPage } from "@/routes/pages";
+import { PlaceholderPage } from "@/routes/pages";
+import { PublicSurveyPage } from "@/routes/public-survey";
+import { SurveyEditorPage } from "@/routes/survey-editor";
+import { SurveysPage } from "@/routes/surveys";
 import { SettingsPage } from "@/routes/settings";
 
 /** Pages that are built; every other nav item shows what its phase will add. */
@@ -92,10 +95,19 @@ function localeTree(prefix: "" | "/en") {
       component: PAGES[item.key] ?? PlaceholderPage,
     }),
   );
-  return [index, signIn, register, shell.addChildren(pages)];
+  const editor = createRoute({
+    getParentRoute: () => shell,
+    path: `${prefix}/surveys/$surveyId`,
+    validateSearch: (s: Record<string, unknown>) => ({ tab: typeof s.tab === "string" ? s.tab : undefined }),
+    component: SurveyEditorPage,
+  });
+  return [index, signIn, register, shell.addChildren([...pages, editor])];
 }
 
-const routeTree = rootRoute.addChildren([...localeTree(""), ...localeTree("/en")]);
+/** Public respondent page: no sign-in, no dashboard chrome. */
+const publicSurvey = createRoute({ getParentRoute: () => rootRoute, path: "/s/$code", component: PublicSurveyPage });
+
+const routeTree = rootRoute.addChildren([...localeTree(""), ...localeTree("/en"), publicSurvey]);
 
 export function createAppRouter(queryClient: QueryClient) {
   return createRouter({ routeTree, context: { queryClient }, defaultPreload: "intent", defaultPreloadStaleTime: 0 });

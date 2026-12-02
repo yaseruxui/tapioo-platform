@@ -103,8 +103,9 @@ export const surveyRoutes = new Hono<AppEnv>()
     const rows = await db
       .select({
         survey: surveys,
-        results: sql<number>`(select count(*)::int from ${results} where ${results.surveyId} = ${surveys.id})`,
-        avgScore: sql<number | null>`(select round(avg(${results.score})::numeric, 2)::float from ${results} where ${results.surveyId} = ${surveys.id})`,
+        // Qualify columns by hand: drizzle drops table names inside a raw subquery, which made every count 0.
+        results: sql<number>`(select count(*)::int from ${results} r where r.survey_id = ${surveys}.id)`,
+        avgScore: sql<number | null>`(select round(avg(r.score)::numeric, 2)::float from ${results} r where r.survey_id = ${surveys}.id)`,
       })
       .from(surveys)
       .where(eq(surveys.customerId, s.customer.id))

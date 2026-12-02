@@ -142,6 +142,9 @@ describe("respondent flow", () => {
     expect(r!.answers).not.toHaveProperty("junk");
     const summary = await (await call("GET", `/surveys/${s.id}/results`)).json();
     expect(summary).toMatchObject({ total: 1, avgScore: 4.5 });
+    const list = await (await call("GET", "/surveys")).json();
+    expect(list.surveys[0]).toMatchObject({ results: 1, avgScore: 4.5 });
+    expect(list.stats).toMatchObject({ responsesThisMonth: 1, avgScoreThisMonth: 4.5 });
   });
 
   it("rejects missing required answers and out-of-range values", async () => {
