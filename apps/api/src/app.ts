@@ -7,6 +7,7 @@ import { loadSession } from "./auth/session.js";
 import type { Db } from "./db/client.js";
 import type { AppEnv } from "./lib/env.js";
 import { HttpError, notFound, toErrorResponse } from "./lib/errors.js";
+import { account } from "./routes/account.js";
 import { authRoutes } from "./routes/auth.js";
 import { meta } from "./routes/meta.js";
 import { scoring } from "./routes/scoring.js";
@@ -59,6 +60,7 @@ export function createApp(opts: AppOptions) {
   app.route("/", meta);
   app.route("/", scoring);
   app.route("/", authRoutes(opts.limiter));
+  app.route("/", account);
 
   app.notFound(() => {
     throw notFound("المسار");

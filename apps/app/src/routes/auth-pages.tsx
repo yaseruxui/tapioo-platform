@@ -1,43 +1,14 @@
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { AlertCircle, ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Field, FormError, useErrorText } from "@/components/form";
 import { Logo } from "@/components/Logo";
 import { useLocalePath } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { ApiRequestError } from "@/lib/api";
 import { useRegister, useSignIn } from "@/lib/auth";
 import { safeRedirect } from "@/router";
-
-/** Turns an API error into a message in the current UI language, plus the field it belongs to. */
-function useErrorText() {
-  const { t, i18n } = useTranslation();
-  return (err: unknown): { message: string; field?: string } | null => {
-    if (!err) return null;
-    if (!(err instanceof ApiRequestError)) return { message: t("errors.network") };
-    const { code, param, message } = err.body;
-    if (code === "invalid_input" && param) {
-      const key = `errors.fields.${param}`;
-      // Arabic UI can show the server's own Arabic message; English uses our copy.
-      return { field: param, message: i18n.exists(key) ? t(key) : i18n.language === "ar" ? message : t("errors.generic") };
-    }
-    const key = `errors.${code}`;
-    if (i18n.exists(key)) return { message: t(key), field: param };
-    return { message: i18n.language === "ar" ? message : t("errors.generic") };
-  };
-}
-
-function FormError({ text }: { text: string }) {
-  return (
-    <div role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
-      <AlertCircle className="mt-0.5 size-4 shrink-0" />
-      {text}
-    </div>
-  );
-}
 
 function AuthLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
@@ -78,30 +49,6 @@ function AuthLayout({ children }: { children: ReactNode }) {
           {t("app.tagline")}
         </div>
       </div>
-    </div>
-  );
-}
-
-function Field({
-  id,
-  label,
-  error,
-  hint,
-  aside,
-  ...input
-}: React.ComponentProps<typeof Input> & { id: string; label: string; error?: string; hint?: string; aside?: ReactNode }) {
-  return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <Label htmlFor={id}>{label}</Label>
-        {aside}
-      </div>
-      <Input id={id} name={id} aria-invalid={error ? true : undefined} className="h-11" {...input} />
-      {error ? (
-        <p className="text-xs text-destructive">{error}</p>
-      ) : hint ? (
-        <p className="text-xs text-muted-foreground">{hint}</p>
-      ) : null}
     </div>
   );
 }

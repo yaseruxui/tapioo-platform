@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Page, PageHeader } from "@/components/Page";
 import { useLocalePath } from "@/components/Shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,18 +21,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NAV } from "@/lib/nav";
-
-function PageHeader({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) {
-  return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="space-y-1.5">
-        <h1 className="text-2xl font-bold md:text-3xl">{title}</h1>
-        {description && <p className="max-w-2xl text-sm text-muted-foreground md:text-base">{description}</p>}
-      </div>
-      {action}
-    </div>
-  );
-}
 
 function StatCard({ icon: Icon, label, tone }: { icon: LucideIcon; label: string; tone: string }) {
   const { t } = useTranslation();
@@ -68,7 +57,7 @@ export function SurveysPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <Page>
       <PageHeader
         title={t("nav.surveys")}
         description={t("surveys.subtitle")}
@@ -158,7 +147,7 @@ export function SurveysPage() {
           </ol>
         </div>
       </Card>
-    </div>
+    </Page>
   );
 }
 
@@ -171,7 +160,7 @@ export function PlaceholderPage() {
   const items = t(`modules.${item.key}.items`, { returnObjects: true }) as string[];
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <Page>
       <PageHeader title={t(`nav.${item.key}`)} description={t(`modules.${item.key}.desc`)} />
       <Card className="shadow-none">
         <CardHeader className="flex flex-row items-center gap-4">
@@ -197,6 +186,6 @@ export function PlaceholderPage() {
           </ul>
         </CardContent>
       </Card>
-    </div>
+    </Page>
   );
 }

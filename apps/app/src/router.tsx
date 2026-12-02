@@ -5,9 +5,20 @@ import { useTranslation } from "react-i18next";
 import { Shell } from "@/components/Shell";
 import { applyDocumentLang, langFromPath } from "@/i18n";
 import { meQuery } from "@/lib/auth";
-import { NAV } from "@/lib/nav";
+import { NAV, type NavItem } from "@/lib/nav";
 import { RegisterPage, SignInPage } from "@/routes/auth-pages";
+import { BrandPage } from "@/routes/brand";
+import { EmployeesPage } from "@/routes/employees";
 import { PlaceholderPage, SurveysPage } from "@/routes/pages";
+import { SettingsPage } from "@/routes/settings";
+
+/** Pages that are built; every other nav item shows what its phase will add. */
+const PAGES: Partial<Record<NavItem["key"], () => React.ReactNode>> = {
+  surveys: SurveysPage,
+  employees: EmployeesPage,
+  brand: BrandPage,
+  settings: SettingsPage,
+};
 
 function Root() {
   const { i18n } = useTranslation();
@@ -78,7 +89,7 @@ function localeTree(prefix: "" | "/en") {
     createRoute({
       getParentRoute: () => shell,
       path: `${prefix}${item.path}`,
-      component: item.key === "surveys" ? SurveysPage : PlaceholderPage,
+      component: PAGES[item.key] ?? PlaceholderPage,
     }),
   );
   return [index, signIn, register, shell.addChildren(pages)];

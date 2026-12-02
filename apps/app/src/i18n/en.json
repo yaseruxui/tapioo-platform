@@ -37,7 +37,9 @@
   "common": {
     "phase": "Phase {{n}}",
     "soon": "Soon",
-    "noData": "No data yet"
+    "noData": "No data yet",
+    "save": "Save changes",
+    "saved": "Saved"
   },
   "surveys": {
     "subtitle": "Create surveys, link them to stands and QR codes, and follow customer feedback as it arrives.",
@@ -139,7 +141,7 @@
         "Business name in Arabic and English, sector, VAT number",
         "Change email, phone and password",
         "Notification preferences",
-        "Delete personal data (PDPL)"
+        "Delete personal data"
       ]
     }
   },
@@ -193,7 +195,138 @@
       "email": "Invalid email address",
       "phone": "Invalid mobile number",
       "password": "Password must be at least 8 characters",
-      "acceptTerms": "You must accept the terms and privacy policy"
+      "acceptTerms": "You must accept the terms and privacy policy",
+      "newPassword": "Password must be at least 8 characters",
+      "currentPassword": "Enter your current password"
+    },
+    "wrong_password": "Your current password is wrong",
+    "same_password": "Choose a new password that's different from the current one",
+    "forbidden": "You don't have permission to do this"
+  },
+  "timezones": {
+    "Africa/Cairo": "Cairo (GMT+2)",
+    "Asia/Riyadh": "Riyadh (GMT+3)",
+    "Asia/Dubai": "Dubai (GMT+4)",
+    "Asia/Amman": "Amman (GMT+3)",
+    "Asia/Kuwait": "Kuwait (GMT+3)",
+    "Asia/Qatar": "Doha (GMT+3)",
+    "Europe/London": "London"
+  },
+  "settings": {
+    "subtitle": "Your details, your organization and account security.",
+    "ownerOnly": "Only the account owner can edit this section.",
+    "tabs": {
+      "profile": "Profile",
+      "organization": "Organization",
+      "security": "Password",
+      "activity": "Activity log"
+    },
+    "profileDesc": "Your name and phone as your team sees them.",
+    "organizationDesc": "Shown on surveys and reports. The time zone is used for every date.",
+    "securityDesc": "Use a strong password you don't use anywhere else.",
+    "activityDesc": "The last 50 sensitive actions on this organization.",
+    "profile": {
+      "name": "Name",
+      "phone": "Mobile number",
+      "email": "Email",
+      "emailHint": "Changing your email needs email confirmation, coming soon."
+    },
+    "org": {
+      "nameAr": "Organization name (Arabic)",
+      "nameEn": "Organization name (English)",
+      "sector": "Sector",
+      "sectorPlaceholder": "e.g. Restaurants",
+      "city": "City",
+      "vat": "Tax number",
+      "timezone": "Time zone",
+      "timezoneHint": "All dates in the dashboard and reports use this time zone.",
+      "address": "Address"
+    },
+    "security": {
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "mismatch": "The passwords don't match",
+      "submit": "Change password",
+      "othersSignedOut": "After the change you'll be signed out on every other device."
+    },
+    "activity": {
+      "action": "Action",
+      "by": "By",
+      "at": "Time",
+      "note": "Times are in {{tz}}."
+    }
+  },
+  "activity": {
+    "account": {
+      "registered": "Account created",
+      "profile_updated": "Profile updated",
+      "password_changed": "Password changed"
+    },
+    "auth": {
+      "signed_in": "Signed in",
+      "signed_out": "Signed out"
+    },
+    "organization": {
+      "updated": "Organization updated"
+    },
+    "brand": {
+      "updated": "Brand theme updated"
+    }
+  },
+  "employees": {
+    "subtitle": "Your team on Tapioo, with each person's role and status.",
+    "invite": "Invite employee",
+    "inviteSoon": "Email invites arrive once an email service is connected",
+    "team": "Team",
+    "count_one": "1 person",
+    "count_other": "{{count}} people",
+    "you": "you",
+    "cols": {
+      "name": "Name",
+      "role": "Role",
+      "status": "Status",
+      "since": "Joined"
+    },
+    "status": {
+      "active": "Active",
+      "invited": "Invited",
+      "disabled": "Disabled"
+    },
+    "aloneHint": "You're the only one on the team for now. Once invites are on, you can add employees and set what each one can do.",
+    "permissionsTitle": "Permissions",
+    "permissionsDesc": "28 permissions in 4 groups, granted per employee on specific surveys or stands, or on all of them.",
+    "groups": {
+      "surveys": "Surveys and replies",
+      "stands": "Stands",
+      "alerts": "Alerts",
+      "complaints": "Complaints"
+    }
+  },
+  "brand": {
+    "subtitle": "Your fonts and colors on every survey your customers see.",
+    "formTitle": "Fonts and colors",
+    "formDesc": "Changes show in the preview right away and apply to surveys once saved.",
+    "fonts": "Fonts",
+    "fontAr": "Arabic font",
+    "fontEn": "English font",
+    "colorsTitle": "Colors",
+    "colors": {
+      "primary": "Primary and buttons",
+      "buttonText": "Button text",
+      "background": "Background",
+      "card": "Card background",
+      "text": "Text"
+    },
+    "logoSoon": "Logo and icon upload is coming soon. The preview shows your organization's first letter instead.",
+    "reset": "Back to default colors",
+    "previewTitle": "Mobile preview",
+    "previewNote": "This is how the survey looks to your customers.",
+    "preview": {
+      "surveyName": "Customer satisfaction survey",
+      "question": "كيف كانت تجربتك معنا اليوم؟",
+      "comment": "اكتب ملاحظتك (اختياري)",
+      "submit": "إرسال"
     }
   }
 }

@@ -17,7 +17,7 @@ export const customers = pgTable("customers", {
   orgNameAr: text("org_name_ar").notNull(),
   orgNameEn: text("org_name_en"),
   sector: text("sector"),
-  country: text("country").notNull().default("SA"),
+  country: text("country").notNull().default("EG"),
   city: text("city"),
   vatNumber: text("vat_number"),
   address: text("address"),

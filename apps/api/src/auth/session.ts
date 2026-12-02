@@ -45,3 +45,9 @@ export async function loadSession(db: Db, c: Context) {
 }
 
 export type SessionInfo = NonNullable<Awaited<ReturnType<typeof loadSession>>>;
+
+/** Id (token hash) of the session this request carries, if any. */
+export function currentSessionId(c: Context) {
+  const token = getCookie(c, SESSION_COOKIE);
+  return token ? hashToken(token) : null;
+}
