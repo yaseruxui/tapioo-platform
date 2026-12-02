@@ -248,9 +248,9 @@ function RowActions({ s, canEdit, onShare, onDelete }: { s: SurveySummary; canEd
           <Share2 />
           {t("share.title")}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => void navigate({ href: to(`/surveys/${s.id}?tab=responses`) })}>
+        <DropdownMenuItem onSelect={() => void navigate({ href: to(`/surveys/${s.id}?tab=results`) })}>
           <BarChart3 />
-          {t("editor.tabs.responses")}
+          {t("editor.tabs.results")}
         </DropdownMenuItem>
         {canEdit && (
           <>

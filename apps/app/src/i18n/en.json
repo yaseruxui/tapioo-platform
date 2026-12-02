@@ -388,7 +388,9 @@
       "questions": "Questions",
       "settings": "Settings",
       "pages": "Pages",
-      "responses": "Responses"
+      "responses": "Responses",
+      "results": "Results",
+      "analytics": "Analytics"
     },
     "notFound": "We couldn't find this survey",
     "backToList": "Back to surveys",
@@ -513,5 +515,67 @@
       "EMAIL": "Email"
     },
     "latestOnly": "Showing the latest {{n}}. Full analytics come in a later phase."
+  },
+  "results": {
+    "search": "Search by response number or answer text",
+    "stars": "Rating",
+    "viewed": "Status",
+    "viewedAll": "All",
+    "unread": "Unread",
+    "read": "Read",
+    "from": "From",
+    "to": "To",
+    "clear": "Clear filters",
+    "export": "Export to Excel",
+    "count_one": "{{count}} response",
+    "count_other": "{{count}} responses",
+    "unreadCount_one": "{{count}} unread",
+    "unreadCount_other": "{{count}} unread",
+    "personalHidden": "Personal data is hidden for your role",
+    "noMatch": "No responses match these filters",
+    "prev": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}} of {{pages}}"
+  },
+  "analytics": {
+    "noCompare": "No earlier period to compare",
+    "vsPrevious": "vs previous period",
+    "timeline": "Responses over time",
+    "stars": "Rating breakdown",
+    "range": "Period",
+    "ranges": {
+      "7": "Last 7 days",
+      "30": "Last 30 days",
+      "90": "Last 90 days",
+      "365": "Last year"
+    },
+    "filterByAnswer": "Filter by answer",
+    "pickAnswer": "Pick an answer",
+    "showHidden_one": "Show {{count}} hidden question",
+    "showHidden_other": "Show {{count}} hidden questions",
+    "npsFrom_one": "From {{count}} answer",
+    "npsFrom_other": "From {{count}} answers",
+    "noNps": "Add a 0–10 opinion scale to get NPS",
+    "empty": "No responses in this period",
+    "emptyHint": "Change the period or filters, or share the survey to get new responses.",
+    "latest": "Latest responses",
+    "answered_one": "{{count}} answer",
+    "answered_other": "{{count}} answers",
+    "na_one": "“Not applicable” {{count}} time",
+    "na_other": "“Not applicable” {{count}} times",
+    "hideQuestion": "Hide question from analytics",
+    "average": "Average",
+    "other": "Other answer",
+    "countOnly": "Personal data: only the number of answers is shown.",
+    "noWords": "Not enough words yet",
+    "wordTimes_one": "In {{count}} response",
+    "wordTimes_other": "In {{count}} responses",
+    "hideWord": "Hide “{{word}}”",
+    "wordTitle": "Responses mentioning “{{word}}”",
+    "nps": {
+      "promoters": "Promoters",
+      "passives": "Passives",
+      "detractors": "Detractors"
+    }
   }
 }

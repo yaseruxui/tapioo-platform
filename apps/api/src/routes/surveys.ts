@@ -42,7 +42,7 @@ function ownerOnly(role: string) {
   if (role !== "owner") throw forbidden();
 }
 
-async function loadSurvey(db: Db, customerId: string, id: string) {
+export async function loadSurvey(db: Db, customerId: string, id: string) {
   if (!z.uuid().safeParse(id).success) throw notFound("الاستبيان");
   const [row] = await db.select().from(surveys).where(and(eq(surveys.id, id), eq(surveys.customerId, customerId)));
   if (!row) throw notFound("الاستبيان");
@@ -262,23 +262,6 @@ export const surveyRoutes = new Hono<AppEnv>()
     if (pinned) await db.update(surveys).set({ pinned: false }).where(eq(surveys.customerId, s.customer.id));
     await db.update(surveys).set({ pinned }).where(eq(surveys.id, row.id));
     return c.json({ pinned });
-  })
-
-  .get("/surveys/:id/results", async (c) => {
-    const s = c.get("session")!;
-    const db = c.get("db");
-    const row = await loadSurvey(db, s.customer.id, c.req.param("id"));
-    const list = await db
-      .select({ id: results.id, pubId: results.pubId, score: results.score, language: results.language, source: results.source, submittedAt: results.submittedAt, viewed: results.viewed, answers: results.answers })
-      .from(results)
-      .where(eq(results.surveyId, row.id))
-      .orderBy(desc(results.submittedAt))
-      .limit(100);
-    const [agg] = await db
-      .select({ n: count(), avg: sql<number | null>`round(avg(${results.score})::numeric, 2)::float` })
-      .from(results)
-      .where(eq(results.surveyId, row.id));
-    return c.json({ total: agg?.n ?? 0, avgScore: agg?.avg ?? null, results: list });
   });
 
 /** Score a stored result again with the current content (used by tests and future re-scoring). */

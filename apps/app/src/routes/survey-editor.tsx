@@ -51,7 +51,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { brandQuery } from "@/lib/account";
 import { meQuery } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
-import { surveyQuery, surveyResultsQuery, useSaveSurvey, useSurveyAction, type ResultRow, type SurveyDetail } from "@/lib/surveys";
+import { surveyQuery, useSaveSurvey, useSurveyAction, type SurveyDetail } from "@/lib/surveys";
+import { AnalyticsTab } from "@/components/survey/AnalyticsTab";
+import { ResultsTab } from "@/components/survey/ResultsTab";
 import { cn } from "@/lib/utils";
 import { StatusBadge } from "@/routes/surveys";
 
@@ -61,8 +63,8 @@ const DEFAULT_BRAND: RunnerBrand = {
   colors: { primary: "#2f6bfb", background: "#f5f7fb", card: "#ffffff", text: "#0a1220", buttonText: "#ffffff" },
 };
 
-type Tab = "questions" | "settings" | "pages" | "responses";
-const TABS: Tab[] = ["questions", "settings", "pages", "responses"];
+type Tab = "questions" | "settings" | "pages" | "results" | "analytics";
+const TABS: Tab[] = ["questions", "settings", "pages", "results", "analytics"];
 
 export function SurveyEditorPage() {
   const { surveyId } = useParams({ strict: false }) as { surveyId: string };
@@ -357,8 +359,12 @@ function Editor({ survey }: { survey: SurveyDetail }) {
             <PagesTab content={c} setContent={setContent} readOnly={readOnly} invalidPaths={invalidPaths} />
           </TabsContent>
 
-          <TabsContent value="responses">
-            <ResponsesTab survey={survey} />
+          <TabsContent value="results">
+            <ResultsTab survey={survey} />
+          </TabsContent>
+
+          <TabsContent value="analytics">
+            <AnalyticsTab survey={survey} />
           </TabsContent>
         </Tabs>
 
@@ -721,130 +727,5 @@ function PagesTab({
         </CardContent>
       </Card>
     </fieldset>
-  );
-}
-
-/** Plain text for one stored answer. */
-function answerText(q: SurveyQuestion | undefined, v: unknown, lang: "ar" | "en"): string {
-  if (v === "NA") return lang === "ar" ? "لا ينطبق" : "N/A";
-  if (v == null || v === "") return "—";
-  const label = (id: string) => {
-    const o = q?.options?.find((x) => x.id === id);
-    return o ? o.label[lang] || o.label.ar || o.label.en : id;
-  };
-  if (Array.isArray(v)) return v.map((x) => label(String(x))).join("، ");
-  if (typeof v === "object") {
-    return Object.entries(v as Record<string, string>)
-      .filter(([, x]) => String(x).trim())
-      .map(([k, x]) => {
-        const f = q?.fields?.find((ff) => ff.id === k);
-        return `${f ? f.label[lang] || f.label.ar : k}: ${x}`;
-      })
-      .join(" · ");
-  }
-  if (typeof v === "string" && q?.options) return label(v);
-  if (typeof v === "number" && q?.type === "RATING") return `${v} / ${q.max ?? 5}`;
-  return String(v);
-}
-
-function ResponsesTab({ survey }: { survey: SurveyDetail }) {
-  const { t, i18n } = useTranslation();
-  const { data: me } = useQuery(meQuery);
-  const { data, isLoading } = useQuery(surveyResultsQuery(survey.id));
-  const [open, setOpen] = useState<ResultRow | null>(null);
-  const tz = me?.customer.timezone ?? "Africa/Cairo";
-  const lang = i18n.language === "en" ? "en" : "ar";
-  const questions = survey.content.sections.flatMap((s) => s.questions);
-
-  if (isLoading) return <Skeleton className="h-48 w-full rounded-xl" />;
-  if (!data || data.total === 0)
-    return (
-      <Card className="items-center gap-2 py-14 text-center shadow-none">
-        <p className="font-semibold">{t("responses.empty")}</p>
-        <p className="max-w-sm text-sm text-muted-foreground">{survey.status === "DRAFT" ? t("responses.emptyDraft") : t("responses.emptyLive")}</p>
-      </Card>
-    );
-
-  return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
-        <Card className="gap-1 px-5 py-4 shadow-none">
-          <p className="text-sm text-muted-foreground">{t("responses.total")}</p>
-          <p className="font-display text-2xl font-bold tabular-nums">{data.total}</p>
-        </Card>
-        <Card className="gap-1 px-5 py-4 shadow-none">
-          <p className="text-sm text-muted-foreground">{t("responses.avg")}</p>
-          <p className="inline-flex items-center gap-1.5 font-display text-2xl font-bold tabular-nums">
-            {data.avgScore == null ? "—" : data.avgScore.toFixed(1)}
-            {data.avgScore != null && <Star className="size-5 fill-star text-star" />}
-          </p>
-        </Card>
-      </div>
-      <Card className="overflow-hidden py-0 shadow-none">
-        <Table>
-          <TableHeader>
-            <TableRow className="bg-muted/40 hover:bg-muted/40">
-              <TableHead className="ps-5">{t("responses.number")}</TableHead>
-              <TableHead>{t("responses.date")}</TableHead>
-              <TableHead className="text-center">{t("responses.score")}</TableHead>
-              <TableHead className="hidden sm:table-cell">{t("responses.source")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.results.map((r) => (
-              <TableRow key={r.id} className="cursor-pointer" onClick={() => setOpen(r)}>
-                <TableCell className="ps-5 font-medium" dir="ltr">
-                  <span className={cn(lang === "ar" && "block text-end")}>{r.pubId}</span>
-                </TableCell>
-                <TableCell className="text-sm text-muted-foreground">{formatDateTime(r.submittedAt, tz, i18n.language)}</TableCell>
-                <TableCell className="text-center tabular-nums">{r.score == null ? "—" : r.score.toFixed(1)}</TableCell>
-                <TableCell className="hidden sm:table-cell">
-                  <Badge variant="secondary">{t(`responses.sources.${r.source}`, { defaultValue: r.source })}</Badge>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Card>
-      {data.total > data.results.length && <p className="text-center text-xs text-muted-foreground">{t("responses.latestOnly", { n: data.results.length })}</p>}
-
-      <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="max-h-[85svh] overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle dir="ltr" className="text-start">
-              {open?.pubId}
-            </DialogTitle>
-          </DialogHeader>
-          {open && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
-                <span>{formatDateTime(open.submittedAt, tz, i18n.language)}</span>
-                <span>·</span>
-                <span>{t(`responses.sources.${open.source}`, { defaultValue: open.source })}</span>
-                {open.score != null && (
-                  <>
-                    <span>·</span>
-                    <span className="inline-flex items-center gap-1 font-medium text-foreground">
-                      <Star className="size-3.5 fill-star text-star" />
-                      {open.score.toFixed(1)}
-                    </span>
-                  </>
-                )}
-              </div>
-              <ol className="space-y-3">
-                {questions.map((q, i) => (
-                  <li key={q.id} className="rounded-lg border p-3">
-                    <p className="text-xs text-muted-foreground">
-                      {i + 1}. {q.text[lang] || q.text.ar || q.text.en}
-                    </p>
-                    <p className="mt-1 text-sm font-medium whitespace-pre-wrap">{answerText(q, open.answers[q.id], lang)}</p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-    </div>
   );
 }

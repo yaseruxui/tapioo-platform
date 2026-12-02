@@ -10,6 +10,7 @@ import { HttpError, notFound, toErrorResponse } from "./lib/errors.js";
 import { account } from "./routes/account.js";
 import { authRoutes } from "./routes/auth.js";
 import { participantRoutes } from "./routes/participant.js";
+import { resultRoutes } from "./routes/results.js";
 import { surveyRoutes } from "./routes/surveys.js";
 import { meta } from "./routes/meta.js";
 import { scoring } from "./routes/scoring.js";
@@ -65,6 +66,7 @@ export function createApp(opts: AppOptions) {
   app.route("/", authRoutes(opts.limiter));
   app.route("/", account);
   app.route("/", surveyRoutes);
+  app.route("/", resultRoutes);
   app.route("/", participantRoutes(opts.participantLimiter));
 
   app.notFound(() => {
