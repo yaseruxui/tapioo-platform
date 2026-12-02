@@ -10,3 +10,4 @@ export * from "./complaints.js";
 export * from "./alerts.js";
 export * from "./stands.js";
 export * from "./store.js";
+export * from "./embed.js";

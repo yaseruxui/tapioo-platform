@@ -347,3 +347,24 @@ export const orders = pgTable(
   },
   (t) => [uniqueIndex("orders_pub_idx").on(t.pubId), index("orders_customer_idx").on(t.customerId, t.createdAt)],
 );
+
+/** Phase 7: a survey's reviews widget for the business's own website. Public by its token only. */
+export const embedWidgets = pgTable(
+  "embed_widgets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+    surveyId: uuid("survey_id").notNull().references(() => surveys.id, { onDelete: "cascade" }),
+    /** Unguessable public token in the embed URL; regenerating it breaks old embeds. */
+    token: text("token").notNull(),
+    textQuestionId: text("text_question_id").notNull(),
+    nameQuestionId: text("name_question_id"),
+    minStars: integer("min_stars").notNull().default(4),
+    minLength: integer("min_length").notNull().default(20),
+    maxItems: integer("max_items").notNull().default(10),
+    showDate: boolean("show_date").notNull().default(true),
+    active: boolean("active").notNull().default(true),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("embed_widgets_survey_idx").on(t.surveyId), uniqueIndex("embed_widgets_token_idx").on(t.token)],
+);

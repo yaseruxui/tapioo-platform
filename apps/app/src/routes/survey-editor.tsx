@@ -54,6 +54,7 @@ import { formatDateTime } from "@/lib/format";
 import { surveyQuery, useSaveSurvey, useSurveyAction, type SurveyDetail } from "@/lib/surveys";
 import { AnalyticsTab } from "@/components/survey/AnalyticsTab";
 import { ResultsTab } from "@/components/survey/ResultsTab";
+import { EmbedTab } from "@/components/survey/EmbedTab";
 import { cn } from "@/lib/utils";
 import { StatusBadge } from "@/routes/surveys";
 
@@ -63,8 +64,8 @@ const DEFAULT_BRAND: RunnerBrand = {
   colors: { primary: "#2f6bfb", background: "#f5f7fb", card: "#ffffff", text: "#0a1220", buttonText: "#ffffff" },
 };
 
-type Tab = "questions" | "settings" | "pages" | "results" | "analytics";
-const TABS: Tab[] = ["questions", "settings", "pages", "results", "analytics"];
+type Tab = "questions" | "settings" | "pages" | "results" | "analytics" | "embed";
+const TABS: Tab[] = ["questions", "settings", "pages", "results", "analytics", "embed"];
 
 export function SurveyEditorPage() {
   const { surveyId } = useParams({ strict: false }) as { surveyId: string };
@@ -281,7 +282,7 @@ function Editor({ survey }: { survey: SurveyDetail }) {
         <Tabs value={tab} onValueChange={setTab} className="min-w-0 gap-4">
           <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
             <TabsList>
-              {TABS.map((k) => (
+              {TABS.filter((k) => k !== "embed" || isOwner).map((k) => (
                 <TabsTrigger key={k} value={k} className="px-4">
                   {t(`editor.tabs.${k}`)}
                 </TabsTrigger>
@@ -366,6 +367,12 @@ function Editor({ survey }: { survey: SurveyDetail }) {
           <TabsContent value="analytics">
             <AnalyticsTab survey={survey} />
           </TabsContent>
+
+          {isOwner && (
+            <TabsContent value="embed">
+              <EmbedTab survey={survey} />
+            </TabsContent>
+          )}
         </Tabs>
 
         {/* Live preview */}

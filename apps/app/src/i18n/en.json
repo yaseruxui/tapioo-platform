@@ -240,7 +240,9 @@
     },
     "wrong_password": "Your current password is wrong",
     "same_password": "Choose a new password that's different from the current one",
-    "forbidden": "You don't have permission to do this"
+    "forbidden": "You don't have permission to do this",
+    "bad_text_question": "Choose a text question from the survey",
+    "bad_name_question": "The name question is not valid"
   },
   "timezones": {
     "Africa/Cairo": "Cairo (GMT+2)",
@@ -427,7 +429,8 @@
       "pages": "Pages",
       "responses": "Responses",
       "results": "Results",
-      "analytics": "Analytics"
+      "analytics": "Analytics",
+      "embed": "Widget"
     },
     "notFound": "We couldn't find this survey",
     "backToList": "Back to surveys",
@@ -964,5 +967,41 @@
       "shipped": "Shipped",
       "cancelled": "Cancelled"
     }
+  },
+  "embed": {
+    "title": "Reviews widget for your website",
+    "subtitle": "Show your customers' comments from this survey on your website. Names are shortened, and phone numbers, emails and links are hidden automatically.",
+    "active": "Widget on",
+    "activeHint": "Turning it off removes it from your website right away.",
+    "textQuestion": "Comment question",
+    "textQuestionHint": "The text question whose answers are shown.",
+    "nameQuestion": "Customer name",
+    "nameQuestionHint": "Only the first name and last initial are shown.",
+    "noName": "No name",
+    "minStars": "Lowest rating shown",
+    "minStarsHint": "Comments with this rating or higher are shown. The average shown includes every rating.",
+    "starsAndUp_one": "{{count}} star and up",
+    "starsAndUp_other": "{{count}} stars and up",
+    "minLength": "Shortest comment",
+    "minLengthHint": "In characters. Shorter comments aren't shown.",
+    "maxItems": "Comments shown",
+    "showDate": "Show the date",
+    "privacy": "Only the comment with contact details removed, the stars, the short name and the date ever leave the platform.",
+    "create": "Create widget",
+    "code": "Embed code",
+    "codeHint": "Copy the code and paste it on your website where the reviews should appear.",
+    "draftHint": "Reviews won't show on your website until the survey is launched.",
+    "offHint": "The widget is off, so nothing shows on your website.",
+    "language": "Widget language",
+    "copy": "Copy code",
+    "copied": "Copied",
+    "open": "Open on its own page",
+    "reset": "New link",
+    "preview": "Preview",
+    "resetTitle": "Create a new widget link?",
+    "resetConfirm": "The old code will stop working on every website where you placed it, and you'll need to paste the new code.",
+    "noTextTitle": "No text question",
+    "noTextHint": "Add a Text question to the survey and save it, then come back here to create the widget.",
+    "questionN": "Question {{n}}"
   }
 }

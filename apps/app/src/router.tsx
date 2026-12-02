@@ -14,6 +14,7 @@ import { ComplaintsPage } from "@/routes/complaints";
 import { NotificationsPage } from "@/routes/notifications";
 import { PlaceholderPage } from "@/routes/pages";
 import { PublicSurveyPage, StandOffPage } from "@/routes/public-survey";
+import { EmbedWidgetPage } from "@/routes/embed-widget";
 import { StandsPage } from "@/routes/stands";
 import { StorePage } from "@/routes/store";
 import { SurveyEditorPage } from "@/routes/survey-editor";
@@ -118,7 +119,8 @@ function localeTree(prefix: "" | "/en") {
 const publicSurvey = createRoute({ getParentRoute: () => rootRoute, path: "/s/$code", component: PublicSurveyPage });
 
 const standOff = createRoute({ getParentRoute: () => rootRoute, path: "/stand-off", component: StandOffPage });
-const routeTree = rootRoute.addChildren([...localeTree(""), ...localeTree("/en"), publicSurvey, standOff]);
+const embedWidget = createRoute({ getParentRoute: () => rootRoute, path: "/w/$token", component: EmbedWidgetPage });
+const routeTree = rootRoute.addChildren([...localeTree(""), ...localeTree("/en"), publicSurvey, standOff, embedWidget]);
 
 export function createAppRouter(queryClient: QueryClient) {
   return createRouter({ routeTree, context: { queryClient }, defaultPreload: "intent", defaultPreloadStaleTime: 0 });

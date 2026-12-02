@@ -15,6 +15,7 @@ import { memberRoutes } from "./routes/members.js";
 import { alertRoutes, cronRoutes } from "./routes/alerts.js";
 import { standRedirect, standRoutes } from "./routes/stands.js";
 import { storeRoutes } from "./routes/store.js";
+import { embedRoutes } from "./routes/embed.js";
 import type { PaymobConfig } from "./lib/paymob.js";
 import { resultRoutes } from "./routes/results.js";
 import { surveyRoutes } from "./routes/surveys.js";
@@ -83,6 +84,7 @@ export function createApp(opts: AppOptions) {
   app.route("/", memberRoutes);
   app.route("/", alertRoutes);
   app.route("/", standRoutes);
+  app.route("/", embedRoutes);
   app.route("/", standRedirect(opts.db));
   app.route("/", storeRoutes(opts.paymob, opts.paymobFetch));
   app.route("/", cronRoutes(opts.cronSecret));
