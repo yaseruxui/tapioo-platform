@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
+  --color-brand-50: #eef6ff;
+  --color-brand-100: #d9eaff;
+  --color-brand-500: #2563eb;
+  --color-brand-600: #1d4ed8;
+  --color-brand-700: #1e40af;
+}
+
+:root[lang="en"] { --font-sans: "Inter", "IBM Plex Sans Arabic", system-ui, sans-serif; }
+
+body { @apply bg-slate-50 text-slate-900 antialiased; font-family: var(--font-sans); }
