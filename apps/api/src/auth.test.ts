@@ -83,12 +83,12 @@ describe("register", () => {
     expect(res.status).toBe(422);
     const { error } = await res.json();
     expect(error.param).toBe("acceptTerms");
-    expect(error.message).toBe("لازم توافق على الشروط وسياسة الخصوصية");
+    expect(error.message).toBe("يجب الموافقة على الشروط وسياسة الخصوصية");
   });
 
   it("rejects a short password", async () => {
     const res = await post("/customers/register", { ...demo, password: "123" });
-    expect((await res.json()).error.message).toBe("كلمة المرور لازم تكون 8 أحرف على الأقل");
+    expect((await res.json()).error.message).toBe("كلمة المرور يجب ألا تقل عن 8 أحرف");
   });
 });
 
@@ -139,7 +139,7 @@ describe("sign in / me / sign out", () => {
   it("/auth/me without a session is 401 in Arabic", async () => {
     const res = await app.request("/api/auth/me");
     expect(res.status).toBe(401);
-    expect((await res.json()).error.message).toBe("لازم تسجّل دخولك أول");
+    expect((await res.json()).error.message).toBe("يجب تسجيل الدخول أولًا");
   });
 });
 

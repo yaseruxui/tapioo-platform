@@ -45,7 +45,7 @@ export function createApp(opts: AppOptions) {
     const host = c.req.header("x-forwarded-host") ?? c.req.header("host");
     const sameHost = origin !== undefined && host !== undefined && safeHost(origin) === host;
     if (UNSAFE.has(c.req.method) && origin && origin !== appOrigin && !sameHost) {
-      throw new HttpError(403, "permission_error", "bad_origin", "الطلب جاي من مصدر غير معروف");
+      throw new HttpError(403, "permission_error", "bad_origin", "الطلب صادر من مصدر غير معروف");
     }
     await next();
   });

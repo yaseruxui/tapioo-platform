@@ -49,11 +49,11 @@ const passwordBody = z.object({
   currentPassword: z.string().min(1, { error: "اكتب كلمة المرور الحالية" }).max(128),
   newPassword: z
     .string()
-    .min(8, { error: "كلمة المرور لازم تكون 8 أحرف على الأقل" })
-    .max(128, { error: "كلمة المرور طويلة كتير" }),
+    .min(8, { error: "كلمة المرور يجب ألا تقل عن 8 أحرف" })
+    .max(128, { error: "كلمة المرور طويلة جدًا" }),
 });
 
-const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, { error: "اللون لازم يكون بصيغة ‎#RRGGBB" });
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, { error: "اللون يجب أن يكون بصيغة ‎#RRGGBB" });
 const FONTS = ["IBM Plex Sans Arabic", "Cairo", "Tajawal", "Almarai", "Noto Kufi Arabic", "Readex Pro"] as const;
 
 export const brandBody = z.object({
@@ -126,7 +126,7 @@ export const account = new Hono<AppEnv>()
     const ok = s.user.passwordHash ? await verifyPassword(body.currentPassword, s.user.passwordHash) : false;
     if (!ok) throw new HttpError(422, "validation_error", "wrong_password", "كلمة المرور الحالية غير صحيحة", "currentPassword");
     if (body.currentPassword === body.newPassword) {
-      throw new HttpError(422, "validation_error", "same_password", "اختار كلمة مرور جديدة غير الحالية", "newPassword");
+      throw new HttpError(422, "validation_error", "same_password", "اختر كلمة مرور جديدة مختلفة عن الحالية", "newPassword");
     }
     await db
       .update(users)

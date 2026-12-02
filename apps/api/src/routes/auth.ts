@@ -18,8 +18,8 @@ const email = z
 
 const password = z
   .string()
-  .min(8, { error: "كلمة المرور لازم تكون 8 أحرف على الأقل" })
-  .max(128, { error: "كلمة المرور طويلة كتير" });
+  .min(8, { error: "كلمة المرور يجب ألا تقل عن 8 أحرف" })
+  .max(128, { error: "كلمة المرور طويلة جدًا" });
 
 export const registerBody = z.object({
   orgNameAr: z.string().trim().min(2, { error: "اكتب اسم المنشأة" }).max(120),
@@ -32,7 +32,7 @@ export const registerBody = z.object({
     .regex(/^\+?[0-9\s-]{8,16}$/, { error: "رقم الجوال غير صحيح" })
     .optional(),
   password,
-  acceptTerms: z.literal(true, { error: "لازم توافق على الشروط وسياسة الخصوصية" }),
+  acceptTerms: z.literal(true, { error: "يجب الموافقة على الشروط وسياسة الخصوصية" }),
   locale: z.enum(["ar", "en"]).default("ar"),
 });
 
@@ -68,7 +68,7 @@ export function toMe(s: SessionInfo) {
 }
 
 export const requireAuth = createMiddleware<AppEnv>(async (c, next) => {
-  if (!c.get("session")) throw new HttpError(401, "auth_error", "unauthenticated", "لازم تسجّل دخولك أول");
+  if (!c.get("session")) throw new HttpError(401, "auth_error", "unauthenticated", "يجب تسجيل الدخول أولًا");
   await next();
 });
 
@@ -80,7 +80,7 @@ export function authRoutes(limiter = new RateLimiter(10, 15 * 60_000)) {
 
       const exists = await db.select({ id: users.id }).from(users).where(eq(users.email, body.email)).limit(1);
       if (exists.length) {
-        throw new HttpError(409, "conflict", "email_taken", "هاد البريد مسجّل عندنا، جرّب تسجّل دخول", "email");
+        throw new HttpError(409, "conflict", "email_taken", "هذا البريد مسجّل لدينا، جرّب تسجيل الدخول", "email");
       }
 
       const passwordHash = await hashPassword(body.password);
@@ -128,7 +128,7 @@ export function authRoutes(limiter = new RateLimiter(10, 15 * 60_000)) {
           429,
           "rate_limit_error",
           "too_many_attempts",
-          `محاولات كتير. جرّب بعد ${Math.ceil(wait / 60)} دقيقة`,
+          `محاولات كثيرة، حاول بعد ${Math.ceil(wait / 60)} دقيقة`,
         );
       }
 
@@ -143,7 +143,7 @@ export function authRoutes(limiter = new RateLimiter(10, 15 * 60_000)) {
       const ok = await verifyPassword(body.password, row?.user.passwordHash ?? DUMMY_HASH);
       if (!row || !row.user.passwordHash || !ok) throw badCredentials();
       if (row.user.status === "disabled") {
-        throw new HttpError(403, "permission_error", "account_disabled", "هاد الحساب موقوف، تواصل مع مدير المنشأة");
+        throw new HttpError(403, "permission_error", "account_disabled", "هذا الحساب موقوف، تواصل مع مدير المنشأة");
       }
 
       limiter.reset(key);
