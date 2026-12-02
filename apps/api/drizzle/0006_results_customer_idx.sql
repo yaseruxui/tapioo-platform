@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS "results_customer_at_idx" ON "results" USING btree ("customer_id","submitted_at");

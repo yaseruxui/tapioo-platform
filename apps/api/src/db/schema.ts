@@ -162,7 +162,7 @@ export const results = pgTable(
     viewed: boolean("viewed").notNull().default(false),
     submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("results_pub_idx").on(t.pubId), index("results_survey_at_idx").on(t.surveyId, t.submittedAt)],
+  (t) => [uniqueIndex("results_pub_idx").on(t.pubId), index("results_survey_at_idx").on(t.surveyId, t.submittedAt), index("results_customer_at_idx").on(t.customerId, t.submittedAt)],
 );
 
 export const customersRelations = relations(customers, ({ many, one }) => ({
