@@ -1,3 +1,4 @@
+import { inOrder } from "../lib/in-order.js";
 import { STAND_TYPES } from "@tapioo/shared";
 import { and, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm";
 import { Hono, type Context } from "hono";
@@ -57,7 +58,7 @@ export const adminRoutes = new Hono<AppEnv>()
     // Raw sql params must be strings: postgres-js won't serialise a Date it can't type.
     const t30 = sql`${d30.toISOString()}::timestamptz`;
     const t7 = sql`${d7.toISOString()}::timestamptz`;
-    const [[cust], [usr], [srv], [res], [ord], [std]] = await Promise.all([
+    const [[cust], [usr], [srv], [res], [ord], [std]] = await inOrder([
       db
         .select({
           total: count(),
@@ -112,7 +113,7 @@ export const adminRoutes = new Hono<AppEnv>()
     if (status === "suspended") where.push(isNotNull(customers.suspendedAt));
     if (status === "active") where.push(isNull(customers.suspendedAt));
     const cond = where.length ? and(...where) : undefined;
-    const [[total], rows] = await Promise.all([
+    const [[total], rows] = await inOrder([
       db.select({ n: count() }).from(customers).where(cond),
       db
         .select({
@@ -143,7 +144,7 @@ export const adminRoutes = new Hono<AppEnv>()
     const id = idParam(c, "الحساب");
     const [cust] = await db.select().from(customers).where(eq(customers.id, id));
     if (!cust) throw notFound("الحساب");
-    const [members, srv, ord, std, [res]] = await Promise.all([
+    const [members, srv, ord, std, [res]] = await inOrder([
       db
         .select({ id: users.id, name: users.name, email: users.email, phone: users.phone, role: users.role, status: users.status, createdAt: users.createdAt })
         .from(users)
@@ -243,7 +244,7 @@ export const adminRoutes = new Hono<AppEnv>()
     if (status !== "all") where.push(eq(orders.status, status));
     if (q) where.push(or(ilike(orders.pubId, like(q)), ilike(customers.orgNameAr, like(q)), sql`${orders.shipping}->>'phone' ilike ${like(q)}`)!);
     const cond = where.length ? and(...where) : undefined;
-    const [[total], rows] = await Promise.all([
+    const [[total], rows] = await inOrder([
       db.select({ n: count() }).from(orders).innerJoin(customers, eq(customers.id, orders.customerId)).where(cond),
       db
         .select({
@@ -310,7 +311,7 @@ export const adminRoutes = new Hono<AppEnv>()
       .from(standClicks)
       .groupBy(standClicks.standId)
       .as("reads");
-    const [[total], rows] = await Promise.all([
+    const [[total], rows] = await inOrder([
       db.select({ n: count() }).from(stands).innerJoin(customers, eq(customers.id, stands.customerId)).where(cond),
       db
         .select({

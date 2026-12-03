@@ -1,3 +1,4 @@
+import { inOrder } from "../lib/in-order.js";
 import { randomInt } from "node:crypto";
 import { standBodySchema, toChannel, type StandBody } from "@tapioo/shared";
 import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
@@ -193,7 +194,7 @@ export const standRoutes = new Hono<AppEnv>()
     const tz = s.customer.timezone;
     const inRange = and(inArray(standClicks.standId, ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]), gte(standClicks.at, from), lte(standClicks.at, to));
     const day = sql<string>`to_char(${standClicks.at} at time zone ${tz}, 'YYYY-MM-DD')`;
-    const [byDay, byStand, byChannel] = await Promise.all([
+    const [byDay, byStand, byChannel] = await inOrder([
       db.select({ day, n: sql<number>`count(*)::int` }).from(standClicks).where(inRange).groupBy(sql`1`),
       db.select({ id: standClicks.standId, n: sql<number>`count(*)::int` }).from(standClicks).where(inRange).groupBy(standClicks.standId),
       db.select({ channel: standClicks.channel, n: sql<number>`count(*)::int` }).from(standClicks).where(inRange).groupBy(standClicks.channel),

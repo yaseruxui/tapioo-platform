@@ -1,3 +1,4 @@
+import { inOrder } from "../lib/in-order.js";
 import type { Actor, Permission } from "@tapioo/shared";
 import { and, count, desc, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 import { Hono, type Context } from "hono";
@@ -429,7 +430,7 @@ export const googleRoutes = (cfg: GoogleConfig | undefined) => {
           q.filter === "auto" ? eq(googleReviews.autoReplied, true) : undefined,
         );
         const PAGE = 20;
-        const [rows, [total], [stats]] = await Promise.all([
+        const [rows, [total], [stats]] = await inOrder([
           db
             .select({
               id: googleReviews.id,

@@ -154,10 +154,9 @@ export async function alertOnResponse(
   },
 ) {
   try {
-    const [newAlerts, lowAlerts] = await Promise.all([
-      instantAlerts(db, r.customerId, "response.new"),
-      instantAlerts(db, r.customerId, "response.low"),
-    ]);
+    // One after the other: parallel queries on one pooled connection can hang.
+    const newAlerts = await instantAlerts(db, r.customerId, "response.new");
+    const lowAlerts = await instantAlerts(db, r.customerId, "response.low");
     const due = [
       ...newAlerts.filter((a) => inAlertScope(a.scope, r.surveyId)),
       ...lowAlerts.filter(

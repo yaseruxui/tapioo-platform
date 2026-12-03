@@ -1,3 +1,4 @@
+import { inOrder } from "../lib/in-order.js";
 import { randomBytes } from "node:crypto";
 import { allQuestions, embedItems, embedSettingsSchema, type EmbedSettings, type SurveyContent } from "@tapioo/shared";
 import { and, avg, count, desc, eq, isNotNull } from "drizzle-orm";
@@ -92,7 +93,7 @@ export const embedRoutes = new Hono<AppEnv>()
     if (!row || !row.w.active || row.survey.status === "DRAFT" || row.customer.suspendedAt) throw notFound("الودجت");
     const settings = settingsOf(row.w);
     const scored = and(eq(results.surveyId, row.survey.id), isNotNull(results.score));
-    const [[summary], rows] = await Promise.all([
+    const [[summary], rows] = await inOrder([
       db.select({ n: count(), avg: avg(results.score) }).from(results).where(scored),
       db
         .select({ pubId: results.pubId, score: results.score, submittedAt: results.submittedAt, answers: results.answers })
