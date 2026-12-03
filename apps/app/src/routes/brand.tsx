@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { RotateCcw, Smartphone, Star } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { ImageIcon, RotateCcw, Smartphone, Star, Trash2, Upload } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { FormError, SaveBar, useErrorText } from "@/components/form";
 import { Page, PageHeader } from "@/components/Page";
@@ -16,6 +16,7 @@ const DEFAULTS: Omit<BrandTheme, "updatedAt"> = {
   fontAr: "IBM Plex Sans Arabic",
   fontEn: "IBM Plex Sans Arabic",
   colors: { primary: "#2f6bfb", background: "#f5f7fb", card: "#ffffff", text: "#0a1220", buttonText: "#ffffff" },
+  logo: null,
 };
 const COLOR_KEYS: (keyof BrandColors)[] = ["primary", "buttonText", "background", "card", "text"];
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -92,6 +93,81 @@ function FontSelect({ id, label, value, onChange, disabled }: { id: string; labe
 }
 
 /** What a customer sees when they open a survey, using the chosen theme. */
+/** Shrinks the picked image to at most 256px and returns it as a small data URL. */
+async function shrinkImage(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = url;
+    });
+    const scale = Math.min(1, 256 / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const webp = canvas.toDataURL("image/webp", 0.9);
+    return webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/png");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function LogoField({ value, onChange, disabled }: { value: string | null; onChange: (v: string | null) => void; disabled: boolean }) {
+  const { t } = useTranslation();
+  const input = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const onFile = async (file: File | undefined) => {
+    if (!file) return;
+    setError(null);
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return setError(t("brand.logoType"));
+    if (file.size > 5 * 1024 * 1024) return setError(t("brand.logoTooBig"));
+    try {
+      onChange(await shrinkImage(file));
+    } catch {
+      setError(t("brand.logoType"));
+    }
+  };
+
+  return (
+    <div>
+      <p className="mb-1 text-sm font-semibold">{t("brand.logo")}</p>
+      <p className="mb-3 text-xs text-muted-foreground">{t("brand.logoHint")}</p>
+      <div className="flex items-center gap-3">
+        <div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl border bg-muted/40">
+          {value ? <img src={value} alt={t("brand.logo")} className="size-full object-contain" /> : <ImageIcon className="size-6 text-muted-foreground" />}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => input.current?.click()}>
+            <Upload />
+            {value ? t("brand.logoChange") : t("brand.logoUpload")}
+          </Button>
+          {value && (
+            <Button type="button" variant="ghost" size="sm" disabled={disabled} onClick={() => onChange(null)} className="text-muted-foreground">
+              <Trash2 />
+              {t("brand.logoRemove")}
+            </Button>
+          )}
+        </div>
+        <input
+          ref={input}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          className="hidden"
+          onChange={(e) => {
+            void onFile(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      </div>
+      {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
+    </div>
+  );
+}
+
 function Preview({ theme, orgName }: { theme: Omit<BrandTheme, "updatedAt">; orgName: string }) {
   const { t } = useTranslation();
   const { colors } = theme;
@@ -106,9 +182,13 @@ function Preview({ theme, orgName }: { theme: Omit<BrandTheme, "updatedAt">; org
         dir="rtl"
       >
         <div className="mb-5 flex items-center gap-2.5">
-          <div className="grid size-10 place-items-center rounded-xl text-base font-bold" style={{ background: colors.primary, color: colors.buttonText }}>
-            {orgName.trim().charAt(0)}
-          </div>
+          {theme.logo ? (
+            <img src={theme.logo} alt="" className="size-10 rounded-xl object-contain" />
+          ) : (
+            <div className="grid size-10 place-items-center rounded-xl text-base font-bold" style={{ background: colors.primary, color: colors.buttonText }}>
+              {orgName.trim().charAt(0)}
+            </div>
+          )}
           <div className="min-w-0">
             <p className="truncate text-sm font-bold">{orgName}</p>
             <p className="text-xs opacity-60">{t("brand.preview.surveyName")}</p>
@@ -147,11 +227,11 @@ export function BrandPage() {
   const isOwner = me?.user.role === "owner";
 
   useEffect(() => {
-    if (saved) setTheme({ fontAr: saved.fontAr, fontEn: saved.fontEn, colors: saved.colors });
+    if (saved) setTheme({ fontAr: saved.fontAr, fontEn: saved.fontEn, colors: saved.colors, logo: saved.logo });
   }, [saved]);
 
   const orgName = me ? (i18n.language === "en" && me.customer.orgNameEn ? me.customer.orgNameEn : me.customer.orgNameAr) : "";
-  const dirty = !!saved && !!theme && JSON.stringify({ fontAr: saved.fontAr, fontEn: saved.fontEn, colors: saved.colors }) !== JSON.stringify(theme);
+  const dirty = !!saved && !!theme && JSON.stringify({ fontAr: saved.fontAr, fontEn: saved.fontEn, colors: saved.colors, logo: saved.logo }) !== JSON.stringify(theme);
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -197,7 +277,14 @@ export function BrandPage() {
                       ))}
                     </div>
                   </div>
-                  <div className="rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">{t("brand.logoSoon")}</div>
+                  <LogoField
+                    value={theme.logo}
+                    disabled={!isOwner}
+                    onChange={(logo) => {
+                      save.reset();
+                      setTheme({ ...theme, logo });
+                    }}
+                  />
                 </fieldset>
                 {isOwner && (
                   <SaveBar
@@ -205,7 +292,7 @@ export function BrandPage() {
                     saved={save.isSuccess && !dirty}
                     disabled={!dirty}
                     extra={
-                      <Button type="button" variant="ghost" size="sm" onClick={() => setTheme(DEFAULTS)} className="text-muted-foreground">
+                      <Button type="button" variant="ghost" size="sm" onClick={() => setTheme({ ...DEFAULTS, logo: theme.logo })} className="text-muted-foreground">
                         <RotateCcw />
                         {t("brand.reset")}
                       </Button>

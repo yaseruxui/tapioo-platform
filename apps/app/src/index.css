@@ -87,3 +87,18 @@
 
 .bg-brand-gradient { background-image: var(--brand-gradient); }
 .text-brand-gradient { background-image: var(--brand-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* A horizontally scrolling strip (tabs on phones): hides the scrollbar and fades the far edge so it reads as "more to scroll". */
+@utility scroll-strip {
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  @media (width < 48rem) {
+    mask-image: linear-gradient(to right, transparent 0, #000 2rem);
+    &:dir(ltr) {
+      mask-image: linear-gradient(to left, transparent 0, #000 2rem);
+    }
+  }
+}

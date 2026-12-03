@@ -66,6 +66,13 @@ export const brandBody = z.object({
     text: hex,
     buttonText: hex,
   }),
+  /** A small raster image as a data URL. SVG is refused because it can carry scripts. */
+  logo: z
+    .string()
+    .max(400_000, { error: "حجم الشعار كبير، اختر صورة أصغر" })
+    .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/, { error: "صيغة الشعار غير مدعومة" })
+    .nullable()
+    .optional(),
 });
 
 export const DEFAULT_BRAND_COLORS = {
@@ -97,6 +104,7 @@ function brandView(b: typeof brandThemes.$inferSelect | undefined) {
     fontAr: b?.fontAr ?? "IBM Plex Sans Arabic",
     fontEn: b?.fontEn ?? "IBM Plex Sans Arabic",
     colors: { ...DEFAULT_BRAND_COLORS, ...(b?.colors ?? {}) },
+    logo: b?.logoUrl ?? null,
     updatedAt: b?.updatedAt ?? null,
   };
 }
@@ -218,7 +226,13 @@ export const account = new Hono<AppEnv>()
     ownerOnly(s.user.role);
     const body = brandBody.parse(await c.req.json());
     const db = c.get("db");
-    const values = { fontAr: body.fontAr, fontEn: body.fontEn, colors: body.colors, updatedAt: new Date() };
+    const values = {
+      fontAr: body.fontAr,
+      fontEn: body.fontEn,
+      colors: body.colors,
+      ...(body.logo !== undefined ? { logoUrl: body.logo } : {}),
+      updatedAt: new Date(),
+    };
     const [row] = await db
       .insert(brandThemes)
       .values({ customerId: s.customer.id, ...values })

@@ -39,6 +39,7 @@ export interface BrandTheme {
   fontAr: string;
   fontEn: string;
   colors: BrandColors;
+  logo: string | null;
   updatedAt: string | null;
 }
 

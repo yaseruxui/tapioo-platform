@@ -282,7 +282,7 @@ function Editor({ survey }: { survey: SurveyDetail }) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Tabs value={tab} onValueChange={setTab} className="min-w-0 gap-4">
-          <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+          <div className="scroll-strip -mx-4 px-4 md:mx-0 md:px-0">
             <TabsList>
               {TABS.filter((k) => (k !== "embed" || isOwner) && (k !== "ai" || (survey.permissions ?? []).includes("survey.aiReport.run"))).map((k) => (
                 <TabsTrigger key={k} value={k} className="px-4">

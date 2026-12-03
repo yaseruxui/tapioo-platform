@@ -91,7 +91,8 @@
       "EMAIL_hint": "Email invitations with open and response tracking.",
       "start": "Start",
       "GMB_INTEGRATION_needs": "Needs a Google account link, coming soon",
-      "EMAIL_needs": "Needs an email service, coming soon"
+      "EMAIL_needs": "Needs an email service, coming soon",
+      "GMB_INTEGRATION_open": "Open Google reviews"
     },
     "createHint": "Pick a survey type and give it an internal name. The editor opens next.",
     "name": "Survey name",
@@ -204,7 +205,7 @@
       "Alerts and complaints in one place"
     ],
     "submitting": "Signing in…",
-    "forgotSoon": "Password recovery is coming soon",
+    "forgotSoon": "Password recovery needs email to be set up. Contact your account owner.",
     "googleSoon": "Google sign-in is coming soon",
     "haveAccount": "Already have an account?",
     "signInLink": "Sign in"
@@ -409,7 +410,6 @@
       "card": "Card background",
       "text": "Text"
     },
-    "logoSoon": "Logo and icon upload is coming soon. The preview shows your organization's first letter instead.",
     "reset": "Back to default colors",
     "previewTitle": "Mobile preview",
     "previewNote": "This is how the survey looks to your customers.",
@@ -418,7 +418,14 @@
       "question": "كيف كانت تجربتك معنا اليوم؟",
       "comment": "اكتب ملاحظتك (اختياري)",
       "submit": "إرسال"
-    }
+    },
+    "logo": "Logo",
+    "logoHint": "PNG, JPG or WebP, ideally square. Shown at the top of your surveys and in the widget.",
+    "logoUpload": "Upload logo",
+    "logoChange": "Change logo",
+    "logoRemove": "Remove logo",
+    "logoType": "Unsupported format. Use PNG, JPG or WebP",
+    "logoTooBig": "The image is larger than 5 MB"
   },
   "questionTypes": {
     "TEXT": "Free text",
@@ -503,7 +510,7 @@
     "progressBar": "Show progress bar",
     "allowBack": "Allow going back",
     "complaintThreshold": "Open a complaint automatically",
-    "complaintThresholdHint": "When a response's rating is at or below this. Complaints arrive in a later phase.",
+    "complaintThresholdHint": "A complaint opens automatically when a response's rating is at or below this level.",
     "off": "Off",
     "atOrBelow": "{{n}} of 5 or lower",
     "instruction": "Instructions page",

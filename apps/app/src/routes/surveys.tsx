@@ -154,6 +154,7 @@ function CreateDialog({ open, onOpenChange, initialType }: { open: boolean; onOp
             {(Object.keys(TYPE_META) as SurveyType[]).map((key) => {
               const { icon: Icon, tone, ai } = TYPE_META[key];
               const available = CREATABLE_SURVEY_TYPES.includes(key);
+              const linked = key === "GMB_INTEGRATION";
               const selected = type === key;
               return (
                 <button
@@ -161,12 +162,12 @@ function CreateDialog({ open, onOpenChange, initialType }: { open: boolean; onOp
                   type="button"
                   role="radio"
                   aria-checked={selected}
-                  disabled={!available}
-                  onClick={() => setType(key)}
+                  disabled={!available && !linked}
+                  onClick={() => (linked ? void navigate({ href: to("/google-reviews") }) : setType(key))}
                   className={cn(
                     "flex items-start gap-3 rounded-xl border p-3.5 text-start transition",
                     selected ? "border-primary bg-primary/[0.04] ring-1 ring-primary" : "hover:border-primary/40",
-                    !available && "cursor-not-allowed opacity-60",
+                    !available && !linked && "cursor-not-allowed opacity-60",
                   )}
                 >
                   <div className={`grid size-9 shrink-0 place-items-center rounded-lg ${tone}`}>
@@ -183,7 +184,11 @@ function CreateDialog({ open, onOpenChange, initialType }: { open: boolean; onOp
                       )}
                     </p>
                     <p className="text-xs leading-relaxed text-muted-foreground">{t(`surveys.types.${key}_hint`)}</p>
-                    {!available && <p className="text-xs font-medium text-warning">{t(`surveys.types.${key}_needs`)}</p>}
+                    {linked ? (
+                      <p className="text-xs font-medium text-primary">{t("surveys.types.GMB_INTEGRATION_open")}</p>
+                    ) : (
+                      !available && <p className="text-xs font-medium text-warning">{t(`surveys.types.${key}_needs`)}</p>
+                    )}
                   </div>
                 </button>
               );
@@ -346,7 +351,7 @@ export function SurveysPage() {
       ) : (
         <>
           <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)} className="mb-4 min-w-0">
-            <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+            <div className="scroll-strip -mx-4 px-4 md:mx-0 md:px-0">
               <TabsList>
                 {(Object.keys(FILTER_STATUS) as Filter[]).map((k) => (
                   <TabsTrigger key={k} value={k} className="px-4">
@@ -486,6 +491,8 @@ export function SurveysPage() {
 
 function EmptyState({ canEdit, onCreate }: { canEdit: boolean; onCreate: (t: SurveyType) => void }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { to } = useLocalePath();
   const steps = [
     { icon: ClipboardList, title: t("surveys.steps.one"), hint: t("surveys.steps.oneHint") },
     { icon: Nfc, title: t("surveys.steps.two"), hint: t("surveys.steps.twoHint") },
@@ -507,13 +514,14 @@ function EmptyState({ canEdit, onCreate }: { canEdit: boolean; onCreate: (t: Sur
       <div className="grid gap-3 px-4 pb-6 sm:grid-cols-2 md:px-6 lg:grid-cols-4">
         {(Object.keys(TYPE_META) as SurveyType[]).map((key) => {
           const { icon: Icon, tone, ai } = TYPE_META[key];
-          const available = canEdit && CREATABLE_SURVEY_TYPES.includes(key);
+          const linked = key === "GMB_INTEGRATION";
+          const available = linked || (canEdit && CREATABLE_SURVEY_TYPES.includes(key));
           return (
             <button
               key={key}
               type="button"
               disabled={!available}
-              onClick={() => onCreate(key)}
+              onClick={() => (linked ? void navigate({ href: to("/google-reviews") }) : onCreate(key))}
               className="group flex flex-col items-start gap-3 rounded-xl border bg-card p-4 text-start transition enabled:hover:border-primary/40 enabled:hover:shadow-md disabled:cursor-not-allowed disabled:opacity-70"
             >
               <div className="flex w-full items-center justify-between">
@@ -531,8 +539,8 @@ function EmptyState({ canEdit, onCreate }: { canEdit: boolean; onCreate: (t: Sur
                 <p className="font-semibold">{t(`surveys.types.${key}`)}</p>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t(`surveys.types.${key}_hint`)}</p>
               </div>
-              <span className={cn("mt-auto inline-flex items-center gap-1 text-xs font-medium", CREATABLE_SURVEY_TYPES.includes(key) ? "text-primary" : "text-warning")}>
-                {CREATABLE_SURVEY_TYPES.includes(key) ? t("surveys.types.start") : t(`surveys.types.${key}_needs`)}
+              <span className={cn("mt-auto inline-flex items-center gap-1 text-xs font-medium", available ? "text-primary" : "text-warning")}>
+                {linked ? t("surveys.types.GMB_INTEGRATION_open") : CREATABLE_SURVEY_TYPES.includes(key) ? t("surveys.types.start") : t(`surveys.types.${key}_needs`)}
               </span>
             </button>
           );
