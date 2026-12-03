@@ -106,6 +106,7 @@ const view = (r: Row, content: SurveyContent, reveal: boolean) => ({
   source: r.source,
   submittedAt: r.submittedAt,
   viewed: r.viewed,
+  sale: r.sale ?? null,
   answers: maskAnswers(r.answers as Record<string, unknown>, content, reveal),
 });
 
@@ -136,7 +137,7 @@ function csvCell(v: string | number | null): string {
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-const SOURCE_AR: Record<string, string> = { LINK: "رابط", QR: "QR", NFC: "NFC", EMBED: "تضمين", EMAIL: "بريد" };
+const SOURCE_AR: Record<string, string> = { LINK: "رابط", QR: "QR", NFC: "NFC", EMBED: "تضمين", EMAIL: "بريد", POS: "نقطة البيع", WHATSAPP: "واتساب" };
 
 export const resultRoutes = new Hono<AppEnv>()
   .use("/surveys/:id/results", requireAuth)
@@ -170,8 +171,8 @@ export const resultRoutes = new Hono<AppEnv>()
     const tz = s.customer.timezone;
     const when = new Intl.DateTimeFormat("en-GB", { timeZone: tz, dateStyle: "short", timeStyle: "short" });
     // Each column comes from its own question id, so nothing shifts between columns (Mojarib bug #7).
-    const header = ["رقم الرد", `التاريخ (${tz})`, "اللغة", "المصدر", "التقييم", ...qs.map((x, i) => `${i + 1}. ${x.text.ar || x.text.en}`)];
-    const lines = [header, ...rows.map((r) => [r.pubId, when.format(r.submittedAt), r.language, SOURCE_AR[r.source] ?? r.source, r.score, ...qs.map((x) => cellText(x, (r.answers as Record<string, unknown>)[x.id], revealPersonal))])];
+    const header = ["رقم الرد", `التاريخ (${tz})`, "اللغة", "المصدر", "التقييم", "رقم الفاتورة", "الكاشير", "الفرع", "المبلغ", ...qs.map((x, i) => `${i + 1}. ${x.text.ar || x.text.en}`)];
+    const lines = [header, ...rows.map((r) => [r.pubId, when.format(r.submittedAt), r.language, SOURCE_AR[r.source] ?? r.source, r.score, r.sale?.order ?? "", r.sale?.cashier ?? "", r.sale?.branch ?? "", r.sale?.amount ?? "", ...qs.map((x) => cellText(x, (r.answers as Record<string, unknown>)[x.id], revealPersonal))])];
     // BOM so Excel opens Arabic text as UTF-8.
     const csv = "﻿" + lines.map((l) => l.map(csvCell).join(",")).join("\r\n");
     const name = `${survey.pubId}-${dayKey(new Date(), tz)}.csv`;

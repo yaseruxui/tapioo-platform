@@ -1,5 +1,5 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
-import type { SurveyContent, SurveyStatus, SurveyType } from "@tapioo/shared";
+import type { SaleRef, SurveyContent, SurveyStatus, SurveyType } from "@tapioo/shared";
 import { api } from "./api";
 
 export interface SurveySummary {
@@ -34,6 +34,7 @@ export interface ResultRow {
   source: string;
   submittedAt: string;
   viewed: boolean;
+  sale?: SaleRef | null;
   answers: Record<string, unknown>;
 }
 

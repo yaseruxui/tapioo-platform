@@ -284,6 +284,10 @@ export const submitBodySchema = z.object({
   language: z.enum(["ar", "en"]),
   answers: z.record(z.string(), submittedAnswerSchema),
   consent: z.boolean().optional(),
+  /** Sale details read from the link (?order=…); not trusted. */
+  sale: z.record(z.string(), z.unknown()).optional(),
+  /** Token of an invoice created through the POS API; trusted. */
+  invoice: z.string().max(64).optional(),
 });
 
 /** Returns the first problem with a submission, or null. */

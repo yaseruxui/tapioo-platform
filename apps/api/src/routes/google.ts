@@ -36,6 +36,7 @@ function canAny(actor: Actor, p: Permission) {
   return ids === "ALL" || ids.size > 0;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const notConfigured = () =>
   new HttpError(
     503,
@@ -118,6 +119,7 @@ export const googleRoutes = (cfg: GoogleConfig | undefined) => {
 
   async function review(c: Context<AppEnv>) {
     const s = c.get("session")!;
+    if (!UUID.test(c.req.param("id")!)) throw notFound("المراجعة");
     const [r] = await c
       .get("db")
       .select()

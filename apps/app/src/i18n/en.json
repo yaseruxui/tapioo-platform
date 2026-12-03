@@ -12,6 +12,7 @@
   "nav": {
     "surveys": "Surveys",
     "google": "Google reviews",
+    "pos": "Cashier & POS",
     "stands": "Stands",
     "alerts": "Smart alerts",
     "complaints": "Complaints",
@@ -252,7 +253,10 @@
     "google_reconnect": "Google access expired. Disconnect and connect again",
     "google_no_access": "Google didn't allow access to this business",
     "google_not_found": "This review no longer exists on Google",
-    "google_error": "Couldn't reach Google. Try again later"
+    "google_error": "Couldn't reach Google. Try again later",
+    "invoice_used": "This invoice has already been rated",
+    "survey_not_live": "The survey isn't live. Launch it first",
+    "too_many_keys": "You've reached the maximum number of keys"
   },
   "timezones": {
     "Africa/Cairo": "Cairo (GMT+2)",
@@ -563,7 +567,9 @@
       "QR": "QR",
       "NFC": "NFC",
       "EMBED": "Embed",
-      "EMAIL": "Email"
+      "EMAIL": "Email",
+      "POS": "Cashier",
+      "WHATSAPP": "WhatsApp"
     },
     "latestOnly": "Showing the latest {{n}}. Full analytics come in a later phase."
   },
@@ -1141,5 +1147,75 @@
     "starsOrMore_one": "{{count}} star or more",
     "starsOrMore_other": "{{count}} stars or more",
     "write": "Write a reply"
+  },
+  "pos": {
+    "subtitle": "Tie every rating to its sale: a link on the receipt, a quick WhatsApp send, or a direct link with your cashier system.",
+    "copy": "Copy",
+    "survey": "Survey",
+    "pickSurvey": "Choose a survey",
+    "noLiveTitle": "No live survey",
+    "noLiveHint": "Launch a survey first, then come back to connect it to your cashier.",
+    "tabs": {
+      "receipt": "Receipt link",
+      "whatsapp": "Send on WhatsApp",
+      "api": "API"
+    },
+    "receipt": {
+      "title": "Link printed on the receipt",
+      "hint": "Add this link to the receipt footer, or as a QR if your cashier system supports it. Every rating arrives tied to its invoice number.",
+      "fields": "Details added to the link",
+      "steps": [
+        "Copy the link.",
+        "In your cashier system's receipt settings, add it to the footer (text or QR).",
+        "Replace each word in { } with your system's variable, such as invoice number or cashier name.",
+        "Print a test receipt and scan it to check."
+      ],
+      "note": "These details are written on the receipt itself, so results mark them \"From link\". For verified details and one rating per invoice, use the API."
+    },
+    "whatsapp": {
+      "title": "Send the survey to a customer",
+      "hint": "The cashier types the customer's number and WhatsApp opens with a ready message and link. We don't store the number.",
+      "phone": "Customer's mobile",
+      "badPhone": "Enter a valid Egyptian mobile number",
+      "message": "Message",
+      "linkHint": "The survey link replaces {link}.",
+      "open": "Open WhatsApp",
+      "note": "WhatsApp opens on your device and you send it.",
+      "defaultMessage": "Thanks for visiting {{org}}! We'd love your feedback:\n{link}"
+    },
+    "api": {
+      "title": "Integration keys",
+      "hint": "Your cashier system uses a key to get a survey link for each invoice. Each link can be rated once and the invoice details arrive verified.",
+      "newKey": "New key",
+      "noKeys": "No keys yet.",
+      "lastUsed": "Last used {{at}}",
+      "neverUsed": "Not used yet",
+      "docsTitle": "For your developer",
+      "docsHint": "After each sale, the cashier system sends this request:",
+      "response": "The response holds the link to print on the receipt or send to the customer:",
+      "rules": [
+        "order (invoice number) is required; the rest is optional. Amount is in EGP.",
+        "Sending the same invoice number again returns the same link.",
+        "For a survey other than the key's, send its number in survey (e.g. SUR-123456).",
+        "Never put the key on a customer-facing device; keep it on the cashier system's server."
+      ],
+      "keyReady": "Your key is ready",
+      "keyOnce": "Copy it now and save it in your cashier system. It won't be shown again.",
+      "deleteTitle": "Delete key \"{{name}}\"?",
+      "deleteHint": "The cashier system using it stops creating links right away. Links created before stay valid.",
+      "newKeyHint": "Name it after the branch or device, and choose the survey its links open.",
+      "keyName": "Key name",
+      "keyNamePlaceholder": "e.g. Maadi branch cashier",
+      "create": "Create key"
+    },
+    "sale": {
+      "title": "Invoice details",
+      "verified": "Verified by cashier",
+      "fromLink": "From link",
+      "order": "Invoice no.",
+      "cashier": "Cashier",
+      "branch": "Branch",
+      "amount": "Amount"
+    }
   }
 }

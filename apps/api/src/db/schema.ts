@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import type { AiReport, AlertEvent, AlertFrequency, SurveyContent } from "@tapioo/shared";
+import type { AiReport, AlertEvent, AlertFrequency, SaleRef, SurveyContent } from "@tapioo/shared";
 import { boolean, index, integer, jsonb, pgEnum, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /** Phase 1 tables: organisation, users, grants, brand theme, sessions, activity log (spec §6). */
@@ -160,6 +160,8 @@ export const results = pgTable(
     score: real("score"),
     answers: jsonb("answers").$type<Record<string, unknown>>().notNull(),
     viewed: boolean("viewed").notNull().default(false),
+    /** Invoice, cashier, branch and amount this response is about (POS). */
+    sale: jsonb("sale").$type<SaleRef>(),
     submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("results_pub_idx").on(t.pubId), index("results_survey_at_idx").on(t.surveyId, t.submittedAt), index("results_customer_at_idx").on(t.customerId, t.submittedAt)],
@@ -444,4 +446,39 @@ export const googleReviews = pgTable(
     draft: text("draft"),
   },
   (t) => [uniqueIndex("google_reviews_customer_name_idx").on(t.customerId, t.name), index("google_reviews_customer_at_idx").on(t.customerId, t.createdAt)],
+);
+
+/** POS integration: keys a point-of-sale system uses to ask for a survey link per invoice. */
+export const posKeys = pgTable(
+  "pos_keys",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+    surveyId: uuid("survey_id").notNull().references(() => surveys.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** First characters, shown so the owner can tell keys apart. */
+    prefix: text("prefix").notNull(),
+    /** sha256 of the key; the key itself is shown once and never stored. */
+    hash: text("hash").notNull(),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("pos_keys_hash_idx").on(t.hash), index("pos_keys_customer_idx").on(t.customerId)],
+);
+
+export const posInvoices = pgTable(
+  "pos_invoices",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+    surveyId: uuid("survey_id").notNull().references(() => surveys.id, { onDelete: "cascade" }),
+    keyId: uuid("key_id").references(() => posKeys.id, { onDelete: "set null" }),
+    token: text("token").notNull(),
+    sale: jsonb("sale").$type<SaleRef>().notNull(),
+    order: text("order_no").notNull(),
+    resultId: uuid("result_id").references(() => results.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("pos_invoices_token_idx").on(t.token), uniqueIndex("pos_invoices_order_idx").on(t.customerId, t.surveyId, t.order)],
 );

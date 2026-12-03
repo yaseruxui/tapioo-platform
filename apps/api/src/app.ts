@@ -19,6 +19,7 @@ import type { Ai } from "./lib/ai.js";
 import { embedRoutes } from "./routes/embed.js";
 import { aiRoutes } from "./routes/ai.js";
 import { googleRoutes } from "./routes/google.js";
+import { posRoutes } from "./routes/pos.js";
 import type { GoogleConfig } from "./lib/google.js";
 import type { PaymobConfig } from "./lib/paymob.js";
 import { resultRoutes } from "./routes/results.js";
@@ -96,6 +97,7 @@ export function createApp(opts: AppOptions) {
   app.route("/", embedRoutes);
   app.route("/", aiRoutes);
   app.route("/", googleRoutes(opts.google));
+  app.route("/", posRoutes);
   app.route("/", standRedirect(opts.db));
   app.route("/", storeRoutes(opts.paymob, opts.paymobFetch));
   app.route("/", cronRoutes(opts.cronSecret, opts.google, opts.ai));

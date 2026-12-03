@@ -1,8 +1,8 @@
-import { AlertTriangle, Star, Bell, BellRing, ClipboardList, Nfc, Palette, Settings, ShoppingBag, Users, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Receipt, Star, Bell, BellRing, ClipboardList, Nfc, Palette, Settings, ShoppingBag, Users, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   path: string;
-  key: "surveys" | "google" | "stands" | "store" | "alerts" | "complaints" | "notifications" | "employees" | "brand" | "settings";
+  key: "surveys" | "google" | "pos" | "stands" | "store" | "alerts" | "complaints" | "notifications" | "employees" | "brand" | "settings";
   icon: LucideIcon;
   phase: number;
 }
@@ -14,6 +14,7 @@ export const NAV_GROUPS: { key: "experience" | "operations" | "organization"; it
     items: [
       { path: "/surveys", key: "surveys", icon: ClipboardList, phase: 2 },
       { path: "/google-reviews", key: "google", icon: Star, phase: 4 },
+      { path: "/pos", key: "pos", icon: Receipt, phase: 7 },
       { path: "/stands", key: "stands", icon: Nfc, phase: 6 },
       { path: "/store", key: "store", icon: ShoppingBag, phase: 6 },
     ],
