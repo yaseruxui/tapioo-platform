@@ -8,6 +8,7 @@ import { logActivity } from "../lib/activity.js";
 import type { AppEnv } from "../lib/env.js";
 import { forbidden, HttpError } from "../lib/errors.js";
 import { requireAuth, toMe } from "./auth.js";
+import { entitlementsOf, usageOf } from "../lib/plan.js";
 
 const optionalText = (max: number) =>
   z
@@ -113,6 +114,11 @@ export const account = new Hono<AppEnv>()
   .use("/account/*", requireAuth)
   .use("/organization/*", requireAuth)
   .use("/brand-theme", requireAuth)
+  /** The account's plan, what it allows, and how much is in use. */
+  .get("/account/plan", async (c) => {
+    const s = c.get("session")!;
+    return c.json({ plan: s.customer.plan, entitlements: entitlementsOf(s.customer), usage: await usageOf(c.get("db"), s.customer.id) });
+  })
 
   .patch("/account/profile", async (c) => {
     const s = c.get("session")!;

@@ -9,7 +9,8 @@ import {
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Shell } from "@/components/Shell";
-import { AdminShell } from "@/components/AdminShell";
+import { ADMIN_SECTIONS, AdminShell } from "@/components/AdminShell";
+import { PlanPage } from "@/routes/plan";
 import { applyDocumentLang, langFromPath } from "@/i18n";
 import { meQuery } from "@/lib/auth";
 import { NAV, type NavItem } from "@/lib/nav";
@@ -49,6 +50,7 @@ const PAGES: Partial<Record<NavItem["key"], () => React.ReactNode>> = {
   employees: EmployeesPage,
   brand: BrandPage,
   settings: SettingsPage,
+  plan: PlanPage,
 };
 
 function Root() {
@@ -174,7 +176,7 @@ function localeTree(prefix: "" | "/en") {
     },
     component: AdminShell,
   });
-  const adminPages = ["", "/accounts", "/orders", "/stands", "/audit"].map((p) =>
+  const adminPages = ADMIN_SECTIONS.map((s) => s.path.slice("/admin".length)).map((p) =>
     createRoute({
       getParentRoute: () => adminShell,
       path: `${prefix}/admin${p}`,

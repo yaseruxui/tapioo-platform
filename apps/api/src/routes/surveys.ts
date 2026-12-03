@@ -1,3 +1,4 @@
+import { requireRoom } from "../lib/plan.js";
 import { randomInt } from "node:crypto";
 import {
   can,
@@ -135,6 +136,7 @@ export const surveyRoutes = new Hono<AppEnv>()
     if (!CREATABLE_SURVEY_TYPES.includes(body.type)) {
       throw new HttpError(422, "validation_error", "type_unavailable", "هذا النوع سيتوفر قريبًا", "type");
     }
+    await requireRoom(c, "surveys");
     const db = c.get("db");
     const content = surveyContentSchema.parse(surveyTemplate(body.type, body.name));
     const row = await insertWithUniquePubId(

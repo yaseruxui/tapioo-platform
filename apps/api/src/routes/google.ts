@@ -1,3 +1,4 @@
+import { requireFeature } from "../lib/plan.js";
 import { inOrder } from "../lib/in-order.js";
 import type { Actor, Permission } from "@tapioo/shared";
 import { and, count, desc, eq, inArray, isNull, lte, sql } from "drizzle-orm";
@@ -195,6 +196,10 @@ export const googleRoutes = (cfg: GoogleConfig | undefined) => {
       })
 
       .use("/google/*", requireAuth)
+      .use("/google/*", async (c, next) => {
+        if (c.req.path !== "/api/google/status" && c.req.method !== "GET") requireFeature(c, "google");
+        await next();
+      })
 
       .get("/google/status", async (c) => {
         const s = c.get("session")!;

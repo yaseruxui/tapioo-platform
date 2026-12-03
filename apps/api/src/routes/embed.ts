@@ -1,3 +1,4 @@
+import { requireFeature } from "../lib/plan.js";
 import { inOrder } from "../lib/in-order.js";
 import { randomBytes } from "node:crypto";
 import { allQuestions, embedItems, embedSettingsSchema, type EmbedSettings, type SurveyContent } from "@tapioo/shared";
@@ -52,6 +53,7 @@ export const embedRoutes = new Hono<AppEnv>()
     if (s.user.role !== "owner") throw forbidden();
     const db = c.get("db");
     const survey = await loadSurvey(db, s.customer.id, c.req.param("id"));
+    requireFeature(c, "widget");
     const body = embedSettingsSchema.parse(await c.req.json());
     checkQuestions(survey.content, body);
     const [existing] = await db.select().from(embedWidgets).where(eq(embedWidgets.surveyId, survey.id));

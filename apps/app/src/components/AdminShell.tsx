@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { ArrowRightLeft, Building2, LayoutDashboard, Languages, LogOut, Nfc, Package, ScrollText, ShieldCheck } from "lucide-react";
+import { Activity, ArrowRightLeft, Building2, CreditCard, LayoutDashboard, Languages, LogOut, Megaphone, Nfc, Package, ScrollText, Settings, ShieldCheck, ShoppingBag, Users } from "lucide-react";
 import { Direction } from "radix-ui";
 import { useTranslation } from "react-i18next";
 import { Logo } from "@/components/Logo";
@@ -28,8 +28,14 @@ import { meQuery, useSignOut } from "@/lib/auth";
 export const ADMIN_SECTIONS = [
   { key: "overview", path: "/admin", icon: LayoutDashboard },
   { key: "accounts", path: "/admin/accounts", icon: Building2 },
+  { key: "users", path: "/admin/users", icon: Users },
+  { key: "plans", path: "/admin/plans", icon: CreditCard },
   { key: "orders", path: "/admin/orders", icon: Package },
   { key: "stands", path: "/admin/stands", icon: Nfc },
+  { key: "store", path: "/admin/store", icon: ShoppingBag },
+  { key: "announcements", path: "/admin/announcements", icon: Megaphone },
+  { key: "settings", path: "/admin/settings", icon: Settings },
+  { key: "system", path: "/admin/system", icon: Activity },
   { key: "audit", path: "/admin/audit", icon: ScrollText },
 ] as const;
 export type AdminSection = (typeof ADMIN_SECTIONS)[number]["key"];
@@ -55,7 +61,7 @@ function AdminSidebar({ side }: { side: "left" | "right" }) {
         <Link to={to("/admin")} className="flex items-center gap-2" onClick={() => setOpenMobile(false)}>
           {collapsed ? <Logo variant="mark" className="mx-auto w-8" /> : <Logo variant="dark" className="w-28" />}
           {!collapsed && (
-            <span className="rounded-md bg-amber-400/15 px-1.5 py-0.5 text-[11px] font-semibold text-amber-300">{t("admin.badge")}</span>
+            <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-semibold text-white">{t("admin.badge")}</span>
           )}
         </Link>
       </SidebarHeader>
@@ -71,7 +77,7 @@ function AdminSidebar({ side }: { side: "left" | "right" }) {
                     asChild
                     isActive={current === s.key}
                     tooltip={t(`admin.tabs.${s.key}`)}
-                    className="h-10 data-[active=true]:bg-amber-400 data-[active=true]:text-black"
+                    className="h-10 data-[active=true]:bg-sidebar-primary data-[active=true]:text-white data-[active=true]:shadow-[0_6px_20px_-8px_var(--sidebar-primary)]"
                   >
                     <Link to={to(s.path)} onClick={() => setOpenMobile(false)}>
                       <Icon />
@@ -108,7 +114,7 @@ function AdminSidebar({ side }: { side: "left" | "right" }) {
           {!collapsed && me && (
             <div className="flex items-center gap-2 px-2 pt-2 pb-1">
               <Avatar className="size-8 rounded-lg">
-                <AvatarFallback className="rounded-lg bg-amber-400 text-sm font-bold text-black">{me.user.name.trim().charAt(0)}</AvatarFallback>
+                <AvatarFallback className="rounded-lg bg-brand-gradient text-sm font-bold text-white">{me.user.name.trim().charAt(0)}</AvatarFallback>
               </Avatar>
               <div className="grid min-w-0 text-xs leading-tight">
                 <span className="truncate font-semibold text-white">{me.user.name}</span>
@@ -131,7 +137,7 @@ function AdminTopbar() {
       <SidebarTrigger className="-ms-1" aria-label={t("header.toggleSidebar")} />
       <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-5" />
       <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-        <ShieldCheck className="size-4 text-amber-500" />
+        <ShieldCheck className="size-4 text-primary" />
         <span className="hidden sm:inline">{t("nav.admin")}</span>
         <span className="hidden sm:inline">/</span>
         <span className="font-medium text-foreground">{t(`admin.tabs.${current}`)}</span>

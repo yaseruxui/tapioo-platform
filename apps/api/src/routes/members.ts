@@ -1,3 +1,4 @@
+import { requireRoom } from "../lib/plan.js";
 import { randomBytes } from "node:crypto";
 import { PERMISSIONS, type Permission } from "@tapioo/shared";
 import { and, eq, inArray } from "drizzle-orm";
@@ -80,6 +81,7 @@ export const memberRoutes = new Hono<AppEnv>()
     const s = c.get("session")!;
     if (s.user.role !== "owner") throw forbidden();
     const body = addBody.parse(await c.req.json());
+    await requireRoom(c, "members");
     const db = c.get("db");
     const [taken] = await db
       .select({ id: users.id })

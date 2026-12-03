@@ -1,3 +1,4 @@
+import type { Entitlements, PlatformSettings } from "@tapioo/shared";
 import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 
@@ -9,6 +10,9 @@ export interface AdminStats {
   orders: { paid: number; toShip: number; revenue: number; revenue30: number };
   stands: { total: number; active: number };
   signups: { day: string; n: number }[];
+  responsesByDay: { day: string; n: number }[];
+  revenueByDay: { day: string; n: number }[];
+  topAccounts: { id: string; name: string; n: number }[];
 }
 
 export interface AdminCustomer {
@@ -43,6 +47,9 @@ export interface AdminCustomerDetail {
   orders: { id: string; pubId: string; status: string; total: number; createdAt: string }[];
   stands: { id: string; code: string; name: string; type: string; active: boolean }[];
   responses: { total: number; last: string | null };
+  overrides: PlanDetail["overrides"];
+  entitlements: Entitlements;
+  usage: PlanDetail["usage"];
 }
 
 export type OrderStatus = "awaiting_payment" | "paid" | "failed" | "shipped" | "cancelled";
@@ -151,4 +158,74 @@ export const useCreateStands = () =>
 export const useUpdateStand = () =>
   useAdminMutation((v: { id: string; customerId?: string; active?: boolean }) =>
     api(`/admin/stands/${v.id}`, { method: "PATCH", body: { customerId: v.customerId, active: v.active } }),
+  );
+
+// ---------- plans, store, users, system, settings, announcements ----------
+
+
+export interface PlanDetail {
+  overrides: { features: Record<string, boolean>; limits: Record<string, number> };
+  entitlements: Entitlements;
+  usage: Record<"surveys" | "members" | "stands" | "posKeys", number>;
+}
+
+export interface AdminProduct {
+  id: string;
+  price: number;
+  defaultPrice: number;
+  active: boolean;
+  sizes: readonly string[];
+  updatedAt: string | null;
+}
+
+export interface AdminUser {
+  id: string;
+  name: string;
+  email: string;
+  role: "owner" | "employee";
+  status: string;
+  customerId: string;
+  customer: string;
+  createdAt: string;
+  lastSeen: string | null;
+}
+
+export interface SystemStatus {
+  integrations: Record<"ai" | "email" | "google" | "paymob" | "cron", boolean>;
+  database: { ok: boolean; ms: number };
+  lastAlertAt: string | null;
+  lastGoogleSyncAt: string | null;
+  admins: number;
+}
+
+export const adminProductsQuery = queryOptions({
+  queryKey: ["admin", "products"],
+  queryFn: () => api<{ products: AdminProduct[] }>("/admin/store/products").then((r) => r.products),
+});
+export const adminUsersQuery = (p: { q?: string; page: number }) =>
+  queryOptions({
+    queryKey: ["admin", "users", p],
+    queryFn: () => api<Paged & { users: AdminUser[] }>(`/admin/users?${qs(p)}`),
+    placeholderData: keepPreviousData,
+  });
+export const adminSystemQuery = queryOptions({ queryKey: ["admin", "system"], queryFn: () => api<SystemStatus>("/admin/system") });
+export const adminSettingsQuery = queryOptions({ queryKey: ["admin", "settings"], queryFn: () => api<PlatformSettings>("/admin/settings") });
+
+export const useSavePlan = () =>
+  useAdminMutation((v: { id: string; plan: string; features: Record<string, boolean>; limits: Record<string, number> }) =>
+    api(`/admin/customers/${v.id}/plan`, { method: "PUT", body: { plan: v.plan, features: v.features, limits: v.limits } }),
+  );
+export const useSaveProduct = () =>
+  useAdminMutation((v: { id: string; price: number; active: boolean }) =>
+    api(`/admin/store/products/${v.id}`, { method: "PUT", body: { price: v.price, active: v.active } }),
+  );
+export const useSetUserStatus = () =>
+  useAdminMutation((v: { id: string; status: "active" | "disabled" }) => api(`/admin/users/${v.id}`, { method: "PATCH", body: { status: v.status } }));
+export const useSignOutUser = () =>
+  useAdminMutation((id: string) => api<{ ok: true; sessions: number }>(`/admin/users/${id}/sign-out`, { method: "POST" }));
+export const useSaveSettings = () =>
+  useAdminMutation((v: PlatformSettings) => api<PlatformSettings>("/admin/settings", { method: "PUT", body: v }));
+export const useAnnounce = () =>
+  useAdminMutation((v: { title: string; body: string; customerId: string | null }) =>
+    api<{ ok: true; recipients: number }>("/admin/announcements", { body: v }),
   );

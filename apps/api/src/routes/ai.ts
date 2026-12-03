@@ -1,3 +1,4 @@
+import { requireFeature } from "../lib/plan.js";
 import {
   aiReportBodySchema,
   aiReportSchema,
@@ -40,6 +41,9 @@ export const aiRoutes = new Hono<AppEnv>()
   .use("/surveys/:id/translate", requireAuth)
   .use("/surveys/:id/ai-reports", requireAuth)
   .use("/complaints/:id/suggest-reply", requireAuth)
+  .use("/surveys/:id/translate", async (c, next) => (requireFeature(c, "ai"), next()))
+  .use("/surveys/:id/ai-reports", async (c, next) => (c.req.method === "POST" && requireFeature(c, "ai"), next()))
+  .use("/complaints/:id/suggest-reply", async (c, next) => (requireFeature(c, "ai"), next()))
 
   /** Which optional integrations are switched on, so the UI can explain what's missing. */
   .get("/ai/status", (c) => c.json({ enabled: !!c.get("ai") }))

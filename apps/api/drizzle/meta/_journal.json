@@ -120,6 +120,20 @@
       "when": 1796282004027,
       "tag": "0016_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796288755212,
+      "tag": "0017_store_products",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796288848627,
+      "tag": "0018_platform_settings",
+      "breakpoints": true
     }
   ]
 }

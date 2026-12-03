@@ -1,3 +1,4 @@
+import { requireRoom } from "../lib/plan.js";
 import { inOrder } from "../lib/in-order.js";
 import { randomInt } from "node:crypto";
 import { standBodySchema, toChannel, type StandBody } from "@tapioo/shared";
@@ -133,6 +134,7 @@ export const standRoutes = new Hono<AppEnv>()
     const db = c.get("db");
     const body = standBodySchema.parse(await c.req.json());
     await checkRefs(c, body);
+    await requireRoom(c, "stands");
     for (let i = 0; ; i++) {
       try {
         const [st] = await db

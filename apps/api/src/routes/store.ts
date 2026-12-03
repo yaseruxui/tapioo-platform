@@ -1,8 +1,10 @@
-import { checkoutSchema, quote, STORE_PRODUCTS, STORE_RULES } from "@tapioo/shared";
+import { getSettings, storeRulesOf } from "../lib/settings.js";
+import { checkoutSchema, quote, STORE_PRODUCTS, STORE_RULES, type StorePrices } from "@tapioo/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
-import { orders } from "../db/schema.js";
+import type { Db } from "../db/client.js";
+import { orders, storeProducts } from "../db/schema.js";
 import { logActivity } from "../lib/activity.js";
 import type { AppEnv } from "../lib/env.js";
 import { forbidden, HttpError, notFound } from "../lib/errors.js";
@@ -28,13 +30,28 @@ const view = (o: typeof orders.$inferSelect) => ({
   createdAt: o.createdAt,
 });
 
+/** The products with the prices and availability the Tapioo team set from the admin panel. */
+export async function storeCatalog(db: Db) {
+  const rows = await db.select().from(storeProducts);
+  const products = STORE_PRODUCTS.map((p) => {
+    const r = rows.find((x) => x.productId === p.id);
+    return { ...p, defaultPrice: p.price, price: r?.price ?? p.price, active: r?.active ?? true, updatedAt: r?.updatedAt ?? null };
+  });
+  const prices: StorePrices = Object.fromEntries(products.map((p) => [p.id, p.price]));
+  return { products, prices };
+}
+
 export const storeRoutes = (paymob: PaymobConfig | undefined, fetchImpl: typeof fetch = fetch) =>
   new Hono<AppEnv>()
     .use("/store/catalog", requireAuth)
     .use("/store/orders", requireAuth)
     .use("/store/orders/*", requireAuth)
 
-    .get("/store/catalog", (c) => c.json({ products: STORE_PRODUCTS, rules: STORE_RULES, currency: "EGP", paymentsEnabled: !!paymob }))
+    .get("/store/catalog", async (c) => {
+      const { products } = await storeCatalog(c.get("db"));
+      const rules = storeRulesOf(await getSettings(c.get("db")));
+      return c.json({ products: products.filter((p) => p.active), rules, currency: "EGP", paymentsEnabled: !!paymob });
+    })
 
     .get("/store/orders", async (c) => {
       const s = c.get("session")!;
@@ -59,7 +76,10 @@ export const storeRoutes = (paymob: PaymobConfig | undefined, fetchImpl: typeof 
       if (s.user.role !== "owner") throw forbidden();
       const db = c.get("db");
       const body = checkoutSchema.parse(await c.req.json());
-      const q = quote(body.items, body.customDesign);
+      const { products, prices } = await storeCatalog(db);
+      const off = body.items.find((i) => !products.find((p) => p.id === i.productId)?.active);
+      if (off) throw new HttpError(409, "conflict", "product_unavailable", "أحد المنتجات في السلة لم يعد متاحًا، حدّث الصفحة");
+      const q = quote(body.items, body.customDesign, prices, storeRulesOf(await getSettings(db)));
       const [o] = await db
         .insert(orders)
         .values({

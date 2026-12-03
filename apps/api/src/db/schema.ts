@@ -516,3 +516,19 @@ export const adminAudit = pgTable(
   },
   (t) => [index("admin_audit_at_idx").on(t.at)],
 );
+
+/** Store prices and availability the Tapioo team sets from the admin panel. Missing row = the default in code. */
+export const storeProducts = pgTable("store_products", {
+  productId: text("product_id").primaryKey(),
+  /** Piastres. */
+  price: integer("price").notNull(),
+  active: boolean("active").notNull().default(true),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** One row of platform-wide settings (id = "main"), edited from the admin panel. */
+export const platformSettings = pgTable("platform_settings", {
+  id: text("id").primaryKey(),
+  value: jsonb("value").$type<Record<string, unknown>>().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

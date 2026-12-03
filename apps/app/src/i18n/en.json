@@ -22,7 +22,8 @@
     "brand": "Brand theme",
     "settings": "Account settings",
     "store": "Store",
-    "admin": "Admin panel"
+    "admin": "Admin panel",
+    "plan": "Plan"
   },
   "header": {
     "toggleSidebar": "Toggle sidebar",
@@ -224,7 +225,12 @@
     "passwordHint": "At least 8 characters",
     "terms": "I agree to the terms and privacy policy",
     "submit": "Create account",
-    "submitting": "Creating…"
+    "submitting": "Creating…",
+    "closedTitle": "Sign-ups are closed",
+    "closedBody": "We're not taking new accounts right now. Get in touch and we'll let you know when sign-ups open.",
+    "closedContact": "Contact us",
+    "termsLink": "Terms",
+    "privacyLink": "Privacy policy"
   },
   "errors": {
     "invalid_credentials": "Incorrect email or password",
@@ -262,7 +268,11 @@
     "too_many_keys": "You've reached the maximum number of keys",
     "reset_expired": "This link has expired or was already used. Request a new one",
     "email_not_configured": "Email isn't set up yet. Contact your account owner",
-    "account_suspended": "This organisation's account is suspended. Contact Tapioo support."
+    "account_suspended": "This organisation's account is suspended. Contact Tapioo support.",
+    "signups_closed": "Sign-ups are closed right now",
+    "plan_limit": "You've reached your plan's limit",
+    "feature_off": "This feature isn't in your plan",
+    "product_unavailable": "A product in your cart is unavailable"
   },
   "timezones": {
     "Africa/Cairo": "Cairo (GMT+2)",
@@ -1253,7 +1263,13 @@
       "accounts": "Accounts",
       "orders": "Store orders",
       "stands": "Stands",
-      "audit": "Admin log"
+      "audit": "Admin log",
+      "users": "Users",
+      "plans": "Plans",
+      "store": "Store",
+      "announcements": "Announcements",
+      "settings": "Platform settings",
+      "system": "System status"
     },
     "stats": {
       "accounts": "Accounts",
@@ -1346,7 +1362,14 @@
       "order.cancelled": "Cancelled an order",
       "stand.created": "Created stand codes",
       "stand.reassigned": "Moved a stand",
-      "stand.updated": "Updated a stand"
+      "stand.updated": "Updated a stand",
+      "customer.plan_changed": "Changed an account's plan",
+      "store.product_updated": "Updated a store product",
+      "settings.updated": "Updated platform settings",
+      "user.disabled": "Disabled a user",
+      "user.enabled": "Enabled a user",
+      "user.signed_out": "Signed a user out everywhere",
+      "announcement.sent": "Sent an announcement"
     },
     "pageOf": "Page {{page}} of {{pages}}",
     "prev": "Previous",
@@ -1358,7 +1381,189 @@
       "accounts": "Every registered organisation, with suspend and reactivate.",
       "orders": "Store orders and getting them shipped.",
       "stands": "Stand codes across the platform.",
-      "audit": "Every change the Tapioo team makes here."
+      "audit": "Every change the Tapioo team makes here.",
+      "users": "Everyone on the platform. Disable or sign out of all devices.",
+      "plans": "Plan prices and what they include. The marketing site and the customer dashboard show the same plans.",
+      "store": "Store product prices, availability, shipping and design fees.",
+      "announcements": "A message that lands in customers' in-app notifications.",
+      "settings": "Sign-ups, the site-wide banner, contact details and links.",
+      "system": "Connected services and database health."
+    },
+    "responsesTitle": "Responses, last 30 days",
+    "revenueTitle": "Sales, last 30 days",
+    "topAccounts": "Most active (responses, 30 days)",
+    "plans": {
+      "ids": {
+        "basic": "Basic",
+        "pro": "Pro",
+        "business": "Business"
+      },
+      "accountTitle": "Plan and limits",
+      "features": "Features",
+      "limits": "Limits",
+      "feature": {
+        "ai": "AI",
+        "google": "Google reviews",
+        "pos": "POS integration",
+        "widget": "Reviews widget"
+      },
+      "limit": {
+        "surveys": "Surveys",
+        "members": "Team members",
+        "stands": "Stands",
+        "posKeys": "POS keys"
+      },
+      "on": "On",
+      "off": "Off",
+      "followPlan": "Plan default ({{v}})",
+      "custom": "Custom",
+      "unlimited": "No limit",
+      "used": "{{used}} of {{max}} used",
+      "hidden": "Hidden",
+      "nameAr": "Name (Arabic)",
+      "nameEn": "Name (English)",
+      "descAr": "Short description (Arabic)",
+      "descEn": "Short description (English)",
+      "monthly": "Monthly price (EGP)",
+      "yearly": "Yearly price (EGP)",
+      "contactUs": "Contact us instead",
+      "noYearly": "No yearly",
+      "perksAr": "Listed perks (Arabic)",
+      "perksEn": "Listed perks (English)",
+      "perksHint": "One perk per line, shown as written in the pricing table.",
+      "limitsHint": "Leave empty for no limit. Limits are enforced on every account on this plan.",
+      "visible": "Shown on the site and dashboard",
+      "highlighted": "Most popular",
+      "where": "These are the same plans the marketing site's pricing table and the customer's Plan page show, and their limits apply to accounts right away."
+    },
+    "people": {
+      "search": "Search by name or email",
+      "none": "No users",
+      "user": "User",
+      "lastSeen": "Last active",
+      "actions": "Actions",
+      "status": {
+        "active": "Active",
+        "disabled": "Disabled"
+      },
+      "signOut": "Sign out",
+      "disable": "Disable",
+      "enable": "Enable",
+      "confirm": {
+        "signOut": "Sign {{name}} out of every device?",
+        "disable": "Disable {{name}}?",
+        "enable": "Enable {{name}} again?"
+      },
+      "confirmHint": {
+        "signOut": "They'll need to sign in again.",
+        "disable": "They're signed out everywhere and can't sign in until you enable them.",
+        "enable": "They'll be able to sign in again."
+      },
+      "signedOut": "Signed {{name}} out of {{n}} sessions"
+    },
+    "store": {
+      "products": "Products",
+      "productsHint": "Prices in EGP including VAT. A disabled product disappears from the customer store.",
+      "product": "Product",
+      "price": "Price (EGP)",
+      "active": "Available",
+      "default": "Default {{v}}",
+      "isDefault": "Default price",
+      "fees": "Fees and discounts",
+      "feesHint": "Applies to every new order.",
+      "shipping": "Shipping (EGP)",
+      "designFee": "Custom design fee (EGP)",
+      "designFreeFrom": "Design free from pieces",
+      "bulkPercent": "Bulk discount (%)",
+      "bulkFrom": "Bulk discount from pieces",
+      "piecesHint": "Pieces in the order"
+    },
+    "system": {
+      "integrations": "Connected services",
+      "integrationsHint": "Each switches on once its keys are added in Vercel.",
+      "on": "On",
+      "off": "Not connected",
+      "int": {
+        "ai": "AI",
+        "email": "Email",
+        "google": "Google",
+        "paymob": "Payments (Paymob)",
+        "cron": "Scheduled alerts"
+      },
+      "missing": {
+        "ai": "ANTHROPIC_API_KEY not set",
+        "email": "Email settings not set",
+        "google": "Google OAuth client not set",
+        "paymob": "Paymob keys not set",
+        "cron": "CRON_SECRET not set"
+      },
+      "health": "Health",
+      "refresh": "Refresh",
+      "database": "Database",
+      "dbOk": "Up ({{ms}} ms)",
+      "dbDown": "Not responding",
+      "lastAlert": "Last smart alert",
+      "lastGoogle": "Last Google sync",
+      "admins": "Admins",
+      "adminsHint": "Set in PLATFORM_ADMINS"
+    },
+    "announce": {
+      "title": "Title",
+      "body": "Message",
+      "to": "To",
+      "all": "All customers",
+      "one": "One account",
+      "hint": "Arrives as an in-app notification for every active user. No email is sent.",
+      "review": "Review and send",
+      "confirmAll": "Send this to all customers?",
+      "confirmOne": "Send this to {{name}}?",
+      "send": "Send",
+      "sent": "Delivered to {{n}} users"
+    },
+    "settings": {
+      "access": "Sign-ups",
+      "signupsOpen": "Accept new accounts",
+      "signupsHint": "When closed, the sign-up page says so; existing customers can still sign in.",
+      "banner": "Site-wide banner",
+      "bannerHint": "Shown at the top of every customer's dashboard. Leave empty to hide.",
+      "bannerPh": "e.g. Scheduled maintenance tonight at 12",
+      "tone": {
+        "info": "Info",
+        "warning": "Warning"
+      },
+      "contact": "Contact and links",
+      "contactHint": "Used by the Help button, the sign-up page and the marketing site.",
+      "whatsapp": "Support WhatsApp",
+      "email": "Support email",
+      "terms": "Terms link",
+      "privacy": "Privacy policy link"
     }
+  },
+  "plan": {
+    "subtitle": "Your plan and usage, and every plan on offer.",
+    "current": "Your plan",
+    "limit": {
+      "surveys": "Surveys",
+      "members": "Team members",
+      "stands": "Stands",
+      "posKeys": "POS keys"
+    },
+    "feature": {
+      "ai": "AI",
+      "google": "Google reviews",
+      "pos": "POS integration",
+      "widget": "Reviews widget"
+    },
+    "used": "{{used}} of {{max}}",
+    "usedUnlimited": "{{used}} · no limit",
+    "all": "All plans",
+    "popular": "Most popular",
+    "contactPrice": "Contact us",
+    "month": "month",
+    "yearly": "or {{v}} a year",
+    "yours": "Your plan",
+    "ask": "Ask for this plan",
+    "noContact": "Contact the Tapioo team to upgrade",
+    "upgradeMessage": "Hi, I'd like to move to the {{plan}} plan"
   }
 }

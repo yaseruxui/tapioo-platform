@@ -45,7 +45,10 @@ export function StorePage() {
       </Page>
     );
 
-  const q = quote(cart, customDesign);
+  // Prices and fees come from the catalog, which the Tapioo team sets in the admin panel.
+  const rules = catalog?.rules ?? STORE_RULES;
+  const prices = Object.fromEntries((catalog?.products ?? []).map((p) => [p.id, p.price]));
+  const q = quote(cart, customDesign, prices, rules);
   const add = (item: CartItem) =>
     setCart((c) => {
       const i = c.findIndex((x) => x.productId === item.productId && x.color === item.color && x.size === item.size);
@@ -110,11 +113,11 @@ export function StorePage() {
                   <Checkbox checked={customDesign} onCheckedChange={(v) => setCustomDesign(v === true)} className="mt-0.5" />
                   <span>
                     <span className="block font-medium">{t("store.customDesign")}</span>
-                    <span className="text-xs text-muted-foreground">{t("store.customDesignHint", { fee: money(STORE_RULES.designFee), n: STORE_RULES.designFreeFrom })}</span>
+                    <span className="text-xs text-muted-foreground">{t("store.customDesignHint", { fee: money(rules.designFee), n: rules.designFreeFrom })}</span>
                   </span>
                 </Label>
-                <Totals q={q} money={money} />
-                {q.pieces < STORE_RULES.bulkFrom && <p className="text-xs text-muted-foreground">{t("store.bulkHint", { n: STORE_RULES.bulkFrom - q.pieces, pct: STORE_RULES.bulkPercent })}</p>}
+                <Totals q={q} money={money} pct={rules.bulkPercent} />
+                {q.pieces < rules.bulkFrom && <p className="text-xs text-muted-foreground">{t("store.bulkHint", { n: rules.bulkFrom - q.pieces, pct: rules.bulkPercent })}</p>}
                 <Button className="w-full" size="lg" onClick={() => setCheckingOut(true)}>
                   {t("store.checkout")}
                 </Button>
@@ -154,7 +157,7 @@ export function StorePage() {
   );
 }
 
-function Totals({ q, money }: { q: ReturnType<typeof quote>; money: (p: number) => string }) {
+function Totals({ q, money, pct }: { q: ReturnType<typeof quote>; money: (p: number) => string; pct: number }) {
   const { t } = useTranslation();
   const row = (label: string, v: number, cls?: string) => (
     <div className={cn("flex justify-between", cls)}>
@@ -165,7 +168,7 @@ function Totals({ q, money }: { q: ReturnType<typeof quote>; money: (p: number) 
   return (
     <div className="space-y-1.5 border-t pt-3 text-sm">
       {row(t("store.subtotal"), q.subtotal)}
-      {q.discount > 0 && row(t("store.discount", { pct: STORE_RULES.bulkPercent }), -q.discount, "text-success")}
+      {q.discount > 0 && row(t("store.discount", { pct }), -q.discount, "text-success")}
       {q.designFee > 0 && row(t("store.designFee"), q.designFee)}
       {row(t("store.shipping"), q.shipping)}
       {row(t("store.total"), q.total, "border-t pt-2 text-base font-bold")}

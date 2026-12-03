@@ -1,3 +1,5 @@
+import { getSettings } from "../lib/settings.js";
+import { entitlementsOf } from "../lib/plan.js";
 import { isPlatformAdmin } from "../lib/admin.js";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { createHash, randomBytes } from "node:crypto";
@@ -87,6 +89,7 @@ export function toMe(s: SessionInfo) {
       timezone: s.customer.timezone,
       plan: s.customer.plan,
       featureFlags: s.customer.featureFlags,
+      entitlements: entitlementsOf(s.customer),
     },
   };
 }
@@ -207,6 +210,8 @@ export function authRoutes(
       })
 
       .post("/customers/register", async (c) => {
+        if (!(await getSettings(c.get("db"))).signupsOpen)
+          throw new HttpError(403, "permission_error", "signups_closed", "التسجيل الجديد مغلق حاليًا، حاول لاحقًا");
         const body = registerBody.parse(await c.req.json());
         const db = c.get("db");
 

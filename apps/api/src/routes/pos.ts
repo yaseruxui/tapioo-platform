@@ -1,3 +1,4 @@
+import { featureOn, requireFeature, requireRoom } from "../lib/plan.js";
 import { posInvoiceBodySchema } from "@tapioo/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { Hono, type Context } from "hono";
@@ -53,11 +54,13 @@ export const posRoutes = new Hono<AppEnv>()
     );
     if (!m) throw unauthorized();
     const [found] = await db
-      .select({ key: posKeys, suspendedAt: customers.suspendedAt })
+      .select({ key: posKeys, suspendedAt: customers.suspendedAt, customer: customers })
       .from(posKeys)
       .innerJoin(customers, eq(customers.id, posKeys.customerId))
       .where(eq(posKeys.hash, hashKey(m[1]!)));
     if (!found || found.suspendedAt) throw unauthorized();
+    if (!featureOn(found.customer, "pos"))
+      throw new HttpError(403, "permission_error", "feature_off", "ميزة ربط الكاشير غير متاحة في باقة هذا الحساب");
     const key = found.key;
     const body = posInvoiceBodySchema.parse(
       await c.req.json().catch(() => ({})),
@@ -149,6 +152,8 @@ export const posRoutes = new Hono<AppEnv>()
   .post("/pos/keys", async (c) => {
     const s = ownerOnly(c);
     const db = c.get("db");
+    requireFeature(c, "pos");
+    await requireRoom(c, "posKeys");
     const body = keyBody.parse(await c.req.json());
     const survey = await ownSurvey(db, s.customer.id, body.surveyId);
     const existing = await db

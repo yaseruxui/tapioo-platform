@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { AlertTriangle, AtSign, BellRing, CheckCheck, RefreshCw, UserRoundPlus, type LucideIcon } from "lucide-react";
+import { AlertTriangle, AtSign, BellRing, CheckCheck, Megaphone, RefreshCw, UserRoundPlus, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Page, PageHeader } from "@/components/Page";
@@ -21,6 +21,7 @@ const ICONS: Record<string, { icon: LucideIcon; tone: string }> = {
   "complaint.mention": { icon: AtSign, tone: "bg-[#4536f1]/10 text-[#4536f1]" },
   "complaint.status": { icon: RefreshCw, tone: "bg-success/10 text-success" },
   alert: { icon: BellRing, tone: "bg-warning/10 text-warning" },
+  announcement: { icon: Megaphone, tone: "bg-primary/10 text-primary" },
 };
 
 export function NotificationsPage() {
@@ -36,6 +37,7 @@ export function NotificationsPage() {
   const text = (n: AppNotification) => {
     const p = n.payload;
     if (n.type === "alert") return alertMessage(t, p);
+    if (n.type === "announcement") return String(p.title ?? "");
     const vars = { ...p, to: p.to ? t(`complaints.status.${p.to}`) : "" } as Record<string, unknown>;
     if (n.type === "complaint.opened") return p.auto ? t("notifications.openedAuto", vars) : t("notifications.opened", vars);
     return t(`notifications.${n.type.split(".")[1]}`, vars);
@@ -86,6 +88,9 @@ export function NotificationsPage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className={cn("block text-sm", !n.read && "font-semibold")}>{text(n)}</span>
+                  {n.type === "announcement" && typeof n.payload.body === "string" && (
+                    <span className="mt-0.5 block whitespace-pre-line text-sm text-muted-foreground">{n.payload.body}</span>
+                  )}
                   <span className="text-xs text-muted-foreground">{formatDateTime(n.createdAt, tz, i18n.language)}</span>
                 </span>
                 {!n.read && <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" aria-label={t("results.unread")} />}

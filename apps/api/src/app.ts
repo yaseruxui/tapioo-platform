@@ -29,6 +29,7 @@ import { meta } from "./routes/meta.js";
 import { scoring } from "./routes/scoring.js";
 import { adminRoutes } from "./routes/admin.js";
 import { configureAdmins } from "./lib/admin.js";
+import { primePlans, resetPlans } from "./lib/plan.js";
 
 export interface AppOptions {
   db: Db;
@@ -67,10 +68,19 @@ export function createApp(opts: AppOptions) {
   const appOrigin = opts.appOrigin ?? "http://localhost:5173";
   configureEmail({ mailer: opts.mailer, appOrigin });
   configureAdmins(opts.admins);
+  resetPlans();
   const app = new Hono<AppEnv>().basePath("/api");
 
   app.use("*", secureHeaders());
-  app.use("*", cors({ origin: appOrigin, credentials: true }));
+  app.use(
+    "*",
+    cors({
+      // Public read-only data (plans, contact details) is open to any site, such as the
+      // marketing site; everything else answers only the dashboard.
+      origin: (origin, c) => (origin !== appOrigin && c.req.path.startsWith("/api/public/") ? "*" : appOrigin),
+      credentials: true,
+    }),
+  );
 
   // CSRF: the session cookie is SameSite=Lax, and on top of that a browser
   // request that changes data must come from the dashboard's origin, or from
@@ -89,6 +99,7 @@ export function createApp(opts: AppOptions) {
     c.set("db", opts.db);
     c.set("ai", opts.ai);
     c.set("secureCookies", opts.secureCookies ?? appOrigin.startsWith("https://"));
+    await primePlans(opts.db);
     c.set("session", await loadSession(opts.db, c));
     await next();
   });
@@ -107,7 +118,7 @@ export function createApp(opts: AppOptions) {
   app.route("/", aiRoutes);
   app.route("/", googleRoutes(opts.google));
   app.route("/", posRoutes);
-  app.route("/", adminRoutes);
+  app.route("/", adminRoutes({ google: opts.google, paymob: opts.paymob, cronSecret: opts.cronSecret }));
   app.route("/", standRedirect(opts.db));
   app.route("/", storeRoutes(opts.paymob, opts.paymobFetch));
   app.route("/", cronRoutes(opts.cronSecret, opts.google, opts.ai));

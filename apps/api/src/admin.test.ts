@@ -124,4 +124,83 @@ describe("admin panel", () => {
     const all = await (await call("GET", `/admin/stands?q=${made.stands[0].code}`, admin)).json();
     expect(all.stands[0].customerId).toBe(teamId);
   });
+
+  it("changes an account's plan, limits and features, and enforces them", async () => {
+    const list = await (await call("GET", "/admin/customers?q=shop@", admin)).json();
+    const id = list.customers[0].id;
+    const detail = await (await call("GET", `/admin/customers/${id}`, admin)).json();
+    expect(detail.entitlements.limits.surveys).toBe(10);
+    expect(detail.usage.members).toBe(1);
+    expect((await call("PUT", `/admin/customers/${id}/plan`, admin, { plan: "pro", features: { ai: false }, limits: { surveys: 1 } })).status).toBe(200);
+    expect((await call("POST", "/surveys", shop, { type: "BASIC", name: "أول" })).status).toBe(201);
+    const second = await call("POST", "/surveys", shop, { type: "BASIC", name: "تاني" });
+    expect(second.status).toBe(403);
+    expect((await second.json()).error.code).toBe("plan_limit");
+    const me = await (await call("GET", "/auth/me", shop)).json();
+    expect(me.customer.entitlements.features.ai).toBe(false);
+    expect(me.customer.entitlements.limits.members).toBe(20);
+    const audit = await (await call("GET", "/admin/audit", admin)).json();
+    expect(audit.entries[0].action).toBe("customer.plan_changed");
+  });
+
+  it("sets store prices and fees that checkout then uses", async () => {
+    expect((await call("PUT", "/admin/store/products/nfc_card", admin, { price: 30000, active: true })).status).toBe(200);
+    expect((await call("PUT", "/admin/store/products/sticker", admin, { price: 15000, active: false })).status).toBe(200);
+    const settings = await (await call("GET", "/admin/settings", admin)).json();
+    expect((await call("PUT", "/admin/settings", admin, { ...settings, store: { ...settings.store, shipping: 9000 } })).status).toBe(200);
+    const cat = await (await call("GET", "/store/catalog", shop)).json();
+    expect(cat.products.find((p: { id: string }) => p.id === "nfc_card").price).toBe(30000);
+    expect(cat.products.find((p: { id: string }) => p.id === "sticker")).toBeUndefined();
+    expect(cat.rules.shipping).toBe(9000);
+  });
+
+  it("closes sign-ups and shows a banner from platform settings", async () => {
+    const settings = await (await call("GET", "/admin/settings", admin)).json();
+    await call("PUT", "/admin/settings", admin, { ...settings, signupsOpen: false, banner: { text: "صيانة الساعة 10", tone: "warning" } });
+    const pub = await (await call("GET", "/meta/settings", "")).json();
+    expect(pub.signupsOpen).toBe(false);
+    expect(pub.banner.text).toBe("صيانة الساعة 10");
+    const reg = await call("POST", "/customers/register", "", { orgNameAr: "جديد", name: "س", email: "new@example.com", password: "very-secret-1", acceptTerms: true });
+    expect(reg.status).toBe(403);
+  });
+
+  it("edits plans once for the marketing site, the dashboard and the limits", async () => {
+    const settings = await (await call("GET", "/admin/settings", admin)).json();
+    const plans = { ...settings.plans, basic: { ...settings.plans.basic, monthly: 25000, limits: { ...settings.plans.basic.limits, surveys: 1 } }, business: { ...settings.plans.business, visible: false } };
+    expect((await call("PUT", "/admin/settings", admin, { ...settings, plans })).status).toBe(200);
+    const pub = await app.request("/api/public/plans", { headers: { origin: "https://tapioo.example" } });
+    expect(pub.headers.get("access-control-allow-origin")).toBe("*");
+    const body = await pub.json();
+    expect(body.plans.map((p: { id: string }) => p.id)).toEqual(["basic", "pro"]);
+    expect(body.plans[0].monthly).toBe(25000);
+    expect((await call("POST", "/surveys", shop, { type: "BASIC", name: "أول" })).status).toBe(201);
+    expect((await call("POST", "/surveys", shop, { type: "BASIC", name: "تاني" })).status).toBe(403);
+    const mine = await (await call("GET", "/account/plan", shop)).json();
+    expect(mine.usage.surveys).toBe(1);
+    expect(mine.entitlements.limits.surveys).toBe(1);
+    // Private routes still answer only the dashboard.
+    const priv = await app.request("/api/auth/me", { headers: { origin: "https://tapioo.example" } });
+    expect(priv.headers.get("access-control-allow-origin")).toBe(ORIGIN);
+  });
+
+  it("disables a user, signs them out, and sends announcements in-app", async () => {
+    const found = await (await call("GET", "/admin/users?q=shop@", admin)).json();
+    const uid = found.users[0].id;
+    expect((await call("PATCH", `/admin/users/${uid}`, admin, { status: "disabled" })).status).toBe(200);
+    expect((await call("GET", "/auth/me", shop)).status).toBe(401);
+    await call("PATCH", `/admin/users/${uid}`, admin, { status: "active" });
+    const again = await register2("shop@example.com");
+    const sent = await (await call("POST", "/admin/announcements", admin, { title: "تحديث جديد", body: "أضفنا لوحة جديدة" })).json();
+    expect(sent.recipients).toBe(2);
+    const notes = await (await call("GET", "/notifications", again)).json();
+    expect(JSON.stringify(notes)).toContain("تحديث جديد");
+    const sys = await (await call("GET", "/admin/system", admin)).json();
+    expect(sys.database.ok).toBe(true);
+    expect(sys.integrations.email).toBe(false);
+  });
 });
+
+async function register2(email: string) {
+  const res = await call("POST", "/auth/session", "", { email, password: "very-secret-1" });
+  return res.headers.get("set-cookie")!.split(";")[0]!;
+}

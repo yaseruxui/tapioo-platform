@@ -12,6 +12,8 @@ export function configureAdmins(list: string[] | undefined) {
   admins = new Set((list ?? []).map((e) => e.trim().toLowerCase()).filter(Boolean));
 }
 
+export const adminCount = () => admins.size;
+
 export const isPlatformAdmin = (email: string) => admins.has(email.toLowerCase());
 
 export function adminsFromEnv(value: string | undefined) {

@@ -41,6 +41,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { sectionFromPath } from "@/components/AdminShell";
+import { AccountPlan, Announcements, PlatformSettingsPage, Plans, StoreAdmin, System, Users } from "./admin-more";
 import { useLocalePath } from "@/components/Shell";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -72,7 +73,7 @@ const ORDER_TONE: Record<OrderStatus, string> = {
   cancelled: "bg-muted text-muted-foreground",
 };
 
-function useFmt() {
+export function useFmt() {
   const { i18n } = useTranslation();
   const lang = i18n.language;
   return {
@@ -84,7 +85,7 @@ function useFmt() {
 }
 
 /** Search box that waits for the user to stop typing. */
-function useDebounced(value: string, ms = 300) {
+export function useDebounced(value: string, ms = 300) {
   const [v, setV] = useState(value);
   useEffect(() => {
     const id = setTimeout(() => setV(value), ms);
@@ -93,7 +94,7 @@ function useDebounced(value: string, ms = 300) {
   return v;
 }
 
-function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
+export function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
     <div className="relative min-w-0 flex-1 sm:max-w-xs">
       <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -102,7 +103,7 @@ function SearchBox({ value, onChange, placeholder }: { value: string; onChange: 
   );
 }
 
-function Pager({ page, total, pageSize, onPage }: { page: number; total: number; pageSize: number; onPage: (p: number) => void }) {
+export function Pager({ page, total, pageSize, onPage }: { page: number; total: number; pageSize: number; onPage: (p: number) => void }) {
   const { t } = useTranslation();
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (pages <= 1) return null;
@@ -121,11 +122,11 @@ function Pager({ page, total, pageSize, onPage }: { page: number; total: number;
   );
 }
 
-function Empty({ children }: { children: ReactNode }) {
+export function Empty({ children }: { children: ReactNode }) {
   return <div className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{children}</div>;
 }
 
-function TableSkeleton() {
+export function TableSkeleton() {
   return (
     <div className="space-y-2">
       {Array.from({ length: 5 }).map((_, i) => (
@@ -154,9 +155,9 @@ function Tile({ icon: Icon, label, value, sub, tone }: { icon: LucideIcon; label
   );
 }
 
-function SignupsChart({ data }: { data: { day: string; n: number }[] }) {
-  const { t } = useTranslation();
+function DailyChart({ data, title, fmt }: { data: { day: string; n: number }[]; title: string; fmt?: (n: number) => string }) {
   const f = useFmt();
+  const show = fmt ?? f.n;
   // Fill the 30 days so quiet days show as gaps, not missing bars.
   const byDay = new Map(data.map((d) => [d.day, d.n]));
   const days = Array.from({ length: 30 }, (_, i) => {
@@ -168,10 +169,10 @@ function SignupsChart({ data }: { data: { day: string; n: number }[] }) {
   return (
     <Card className="shadow-none">
       <CardHeader>
-        <CardTitle className="text-base">{t("admin.signupsTitle")}</CardTitle>
+        <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="flex h-32 items-end gap-[2px]" dir="ltr" role="img" aria-label={t("admin.signupsTitle")}>
+        <div className="flex h-32 items-end gap-[2px]" dir="ltr" role="img" aria-label={title}>
           {days.map((d) => (
             <div key={d.key} className="group relative flex h-full flex-1 items-end">
               <div
@@ -179,7 +180,7 @@ function SignupsChart({ data }: { data: { day: string; n: number }[] }) {
                 style={{ height: d.n ? `${(d.n / max) * 100}%` : "2px", opacity: d.n ? 1 : 0.25 }}
               />
               <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-xs text-background group-hover:block">
-                <bdi>{f.date(`${d.key}T12:00:00Z`)}</bdi>: {f.n(d.n)}
+                <bdi>{f.date(`${d.key}T12:00:00Z`)}</bdi>: {show(d.n)}
               </div>
             </div>
           ))}
@@ -217,7 +218,35 @@ function Overview() {
         <Tile icon={Truck} tone="bg-warning/10 text-warning" label={t("admin.stats.toShip")} value={f.n(s.orders.toShip)} />
         <Tile icon={Nfc} tone="bg-primary/10 text-primary" label={t("admin.stats.stands")} value={f.n(s.stands.active)} sub={t("admin.stats.allStands", { n: f.n(s.stands.total) })} />
       </div>
-      <SignupsChart data={s.signups} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <DailyChart data={s.signups} title={t("admin.signupsTitle")} />
+        <DailyChart data={s.responsesByDay} title={t("admin.responsesTitle")} />
+        <DailyChart data={s.revenueByDay} title={t("admin.revenueTitle")} fmt={f.money} />
+        <Card className="shadow-none">
+          <CardHeader>
+            <CardTitle className="text-base">{t("admin.topAccounts")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {s.topAccounts.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("common.noData")}</p>
+            ) : (
+              <ol className="space-y-3">
+                {s.topAccounts.map((a, i) => (
+                  <li key={a.id} className="space-y-1">
+                    <div className="flex justify-between gap-2 text-sm">
+                      <span className="truncate">{i + 1}. {a.name}</span>
+                      <span className="tabular-nums text-muted-foreground">{f.n(a.n)}</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-muted">
+                      <div className="h-full rounded-full bg-primary" style={{ width: `${(a.n / s.topAccounts[0]!.n) * 100}%` }} />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
@@ -269,7 +298,7 @@ function AccountSheet({ id, onClose }: { id: string | null; onClose: () => void 
             <div className="grid grid-cols-2 gap-3 text-sm">
               <Fact label={t("admin.status")}><SuspendedBadge at={c.suspendedAt} /></Fact>
               <Fact label={t("admin.joined")}>{f.date(c.createdAt)}</Fact>
-              <Fact label={t("admin.plan")}>{c.plan}</Fact>
+              <Fact label={t("admin.plan")}>{t(`admin.plans.ids.${c.plan}`, { defaultValue: c.plan })}</Fact>
               <Fact label={t("admin.responses")}>{f.n(data.responses.total)}</Fact>
               <Fact label={t("admin.lastResponse")}>{data.responses.last ? f.dateTime(data.responses.last) : "—"}</Fact>
               <Fact label={t("admin.sector")}>{c.sector ?? "—"}</Fact>
@@ -280,6 +309,8 @@ function AccountSheet({ id, onClose }: { id: string | null; onClose: () => void 
                 <p className="mt-1 text-muted-foreground">{c.suspendReason}</p>
               </div>
             )}
+
+            <AccountPlan key={`${c.id}-${c.plan}`} data={data} />
 
             <Block title={t("admin.members", { n: data.members.length })}>
               <ul className="divide-y rounded-lg border text-sm">
@@ -399,7 +430,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Block({ title, children }: { title: string; children: ReactNode }) {
+export function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
       <h3 className="mb-2 text-sm font-semibold">{title}</h3>
@@ -618,7 +649,7 @@ function Orders() {
 // ---------- stands ----------
 
 /** Pick an account by typing part of its name or owner email. */
-function AccountPicker({ value, onChange }: { value: { id: string; name: string } | null; onChange: (v: { id: string; name: string } | null) => void }) {
+export function AccountPicker({ value, onChange }: { value: { id: string; name: string } | null; onChange: (v: { id: string; name: string } | null) => void }) {
   const { t } = useTranslation();
   const [q, setQ] = useState("");
   const dq = useDebounced(q);
@@ -913,6 +944,12 @@ export function AdminPage() {
       {section === "orders" && <Orders />}
       {section === "stands" && <Stands />}
       {section === "audit" && <Audit />}
+      {section === "users" && <Users />}
+      {section === "plans" && <Plans />}
+      {section === "store" && <StoreAdmin />}
+      {section === "announcements" && <Announcements />}
+      {section === "settings" && <PlatformSettingsPage />}
+      {section === "system" && <System />}
     </Page>
   );
 }

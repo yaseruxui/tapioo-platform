@@ -54,6 +54,14 @@ export const checkoutSchema = z.object({
 });
 export type Checkout = z.infer<typeof checkoutSchema>;
 
+/** Prices the Tapioo team set from the admin panel, in piastres; missing = the default above. */
+export type StorePrices = Partial<Record<StoreProductId, number>>;
+
+export const storeProductUpdateSchema = z.object({
+  price: z.number().int({ error: "السعر بالقروش، رقم صحيح" }).min(100, { error: "أقل سعر 1 ج.م." }).max(10_000_000),
+  active: z.boolean(),
+});
+
 export interface Quote {
   lines: { productId: StoreProductId; color: string; size: string | null; qty: number; unit: number; total: number }[];
   pieces: number;
@@ -65,16 +73,19 @@ export interface Quote {
 }
 
 /** The one place prices are computed: the server charges exactly this, the cart shows exactly this. */
-export function quote(items: readonly CartItem[], customDesign: boolean): Quote {
+export type StoreRules = { shipping: number; designFee: number; designFreeFrom: number; bulkPercent: number; bulkFrom: number; maxQty: number };
+
+export function quote(items: readonly CartItem[], customDesign: boolean, prices: StorePrices = {}, rules: StoreRules = STORE_RULES): Quote {
   const lines = items.map((i) => {
     const p = STORE_PRODUCTS.find((x) => x.id === i.productId)!;
     const size = (p.sizes as readonly string[]).includes(i.size ?? "") ? i.size : (p.sizes[0] ?? null);
-    return { productId: i.productId, color: i.color, size, qty: i.qty, unit: p.price, total: p.price * i.qty };
+    const unit = prices[i.productId] ?? p.price;
+    return { productId: i.productId, color: i.color, size, qty: i.qty, unit, total: unit * i.qty };
   });
   const pieces = lines.reduce((a, l) => a + l.qty, 0);
   const subtotal = lines.reduce((a, l) => a + l.total, 0);
-  const discount = pieces >= STORE_RULES.bulkFrom ? Math.round((subtotal * STORE_RULES.bulkPercent) / 100) : 0;
-  const designFee = customDesign && pieces < STORE_RULES.designFreeFrom ? STORE_RULES.designFee : 0;
-  const shipping = pieces ? STORE_RULES.shipping : 0;
+  const discount = pieces >= rules.bulkFrom ? Math.round((subtotal * rules.bulkPercent) / 100) : 0;
+  const designFee = customDesign && pieces < rules.designFreeFrom ? rules.designFee : 0;
+  const shipping = pieces ? rules.shipping : 0;
   return { lines, pieces, subtotal, discount, designFee, shipping, total: subtotal - discount + designFee + shipping };
 }

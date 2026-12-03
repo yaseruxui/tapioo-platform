@@ -1,12 +1,19 @@
+import type { GoogleConfig } from "../lib/google.js";
+import type { PaymobConfig } from "../lib/paymob.js";
+import { emailConfig, trySend } from "../lib/email.js";
+import { adminCount, audit, isPlatformAdmin } from "../lib/admin.js";
+import { platformSettingsSchema, STORE_PRODUCTS, storeProductUpdateSchema } from "@tapioo/shared";
+import { getSettings, saveSettings } from "../lib/settings.js";
+import { storeCatalog } from "./store.js";
+import { planUpdateSchema } from "@tapioo/shared";
+import { entitlementsOf, usageOf } from "../lib/plan.js";
 import { inOrder } from "../lib/in-order.js";
 import { STAND_TYPES } from "@tapioo/shared";
 import { and, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { createMiddleware } from "hono/factory";
 import { z } from "zod";
-import { adminAudit, customers, orders, results, sessions, standClicks, stands, surveys, users } from "../db/schema.js";
-import { audit, isPlatformAdmin } from "../lib/admin.js";
-import { trySend } from "../lib/email.js";
+import { adminAudit, alertLogs, customers, googleLocations, notifications, storeProducts, orders, results, sessions, standClicks, stands, surveys, users } from "../db/schema.js";
 import type { AppEnv } from "../lib/env.js";
 import { HttpError, notFound } from "../lib/errors.js";
 import { newCode } from "./stands.js";
@@ -48,7 +55,21 @@ const ORDER_MOVES: Record<string, string[]> = {
   failed: ["cancelled"],
 };
 
-export const adminRoutes = new Hono<AppEnv>()
+export interface AdminOptions {
+  google?: GoogleConfig;
+  paymob?: PaymobConfig;
+  cronSecret?: string;
+}
+
+const userStatusBody = z.object({ status: z.enum(["active", "disabled"]) });
+const announcementBody = z.object({
+  title: z.string().trim().min(3, { error: "اكتب عنوانًا للإعلان" }).max(80),
+  body: z.string().trim().min(3, { error: "اكتب نص الإعلان" }).max(500),
+  /** null = every account. */
+  customerId: z.uuid().nullable().default(null),
+});
+
+export const adminRoutes = (opts: AdminOptions = {}) => new Hono<AppEnv>()
   .use("/admin/*", requireAdmin)
 
   .get("/admin/stats", async (c) => {
@@ -91,7 +112,31 @@ export const adminRoutes = new Hono<AppEnv>()
       .where(gte(customers.createdAt, d30))
       .groupBy(sql`1`)
       .orderBy(sql`1`);
+    const cairoDay = (col: unknown) => sql<string>`to_char(${col} at time zone 'Africa/Cairo', 'YYYY-MM-DD')`;
+    const responsesByDay = await db
+      .select({ day: cairoDay(results.submittedAt), n: count() })
+      .from(results)
+      .where(gte(results.submittedAt, d30))
+      .groupBy(sql`1`)
+      .orderBy(sql`1`);
+    const revenueByDay = await db
+      .select({ day: cairoDay(orders.paidAt), n: sql<number>`coalesce(sum(${orders.total}), 0)`.mapWith(Number) })
+      .from(orders)
+      .where(and(gte(orders.paidAt, d30), inArray(orders.status, ["paid", "shipped"])))
+      .groupBy(sql`1`)
+      .orderBy(sql`1`);
+    const topAccounts = await db
+      .select({ id: customers.id, name: customers.orgNameAr, n: count() })
+      .from(results)
+      .innerJoin(customers, eq(customers.id, results.customerId))
+      .where(gte(results.submittedAt, d30))
+      .groupBy(customers.id, customers.orgNameAr)
+      .orderBy(desc(count()))
+      .limit(5);
     return c.json({
+      responsesByDay,
+      revenueByDay,
+      topAccounts,
       customers: cust,
       users: usr!.total,
       surveys: srv,
@@ -186,6 +231,10 @@ export const adminRoutes = new Hono<AppEnv>()
         suspendedAt: cust.suspendedAt,
         suspendReason: cust.suspendReason,
       },
+      // The admin's overrides as stored, what they add up to, and how much is in use.
+      overrides: { features: cust.featureFlags, limits: cust.limits },
+      entitlements: entitlementsOf(cust),
+      usage: await usageOf(db, id),
       members,
       surveys: srv,
       orders: ord,
@@ -214,6 +263,26 @@ export const adminRoutes = new Hono<AppEnv>()
     // Sign everyone in that organisation out now, not when their session expires.
     await db.delete(sessions).where(inArray(sessions.userId, db.select({ id: users.id }).from(users).where(eq(users.customerId, id))));
     await audit(db, c, admin, { action: "customer.suspended", targetType: "customer", targetId: id, details: { name: row.name, reason } });
+    return c.json({ ok: true });
+  })
+
+  .put("/admin/customers/:id/plan", async (c) => {
+    const db = c.get("db");
+    const admin = adminOf(c);
+    const id = idParam(c, "الحساب");
+    const body = planUpdateSchema.parse(await c.req.json());
+    const [before] = await db.select().from(customers).where(eq(customers.id, id));
+    if (!before) throw notFound("الحساب");
+    await db
+      .update(customers)
+      .set({ plan: body.plan, featureFlags: body.features, limits: body.limits, updatedAt: new Date() })
+      .where(eq(customers.id, id));
+    await audit(db, c, admin, {
+      action: "customer.plan_changed",
+      targetType: "customer",
+      targetId: id,
+      details: { name: before.orgNameAr, from: before.plan, to: body.plan, features: body.features, limits: body.limits },
+    });
     return c.json({ ok: true });
   })
 
@@ -405,6 +474,33 @@ export const adminRoutes = new Hono<AppEnv>()
     return c.json({ ok: true });
   })
 
+  .get("/admin/store/products", async (c) => {
+    const { products } = await storeCatalog(c.get("db"));
+    return c.json({ products });
+  })
+
+  .put("/admin/store/products/:productId", async (c) => {
+    const db = c.get("db");
+    const admin = adminOf(c);
+    const productId = c.req.param("productId");
+    const product = STORE_PRODUCTS.find((p) => p.id === productId);
+    if (!product) throw notFound("المنتج");
+    const body = storeProductUpdateSchema.parse(await c.req.json());
+    const { products } = await storeCatalog(db);
+    const before = products.find((p) => p.id === productId)!;
+    await db
+      .insert(storeProducts)
+      .values({ productId, price: body.price, active: body.active })
+      .onConflictDoUpdate({ target: storeProducts.productId, set: { price: body.price, active: body.active, updatedAt: new Date() } });
+    await audit(db, c, admin, {
+      action: "store.product_updated",
+      targetType: "product",
+      targetId: productId,
+      details: { productId, from: { price: before.price, active: before.active }, to: body },
+    });
+    return c.json({ ok: true });
+  })
+
   .get("/admin/audit", async (c) => {
     const { page } = pageQuery.parse(c.req.query());
     const rows = await c
@@ -415,4 +511,126 @@ export const adminRoutes = new Hono<AppEnv>()
       .limit(50)
       .offset((page - 1) * 50);
     return c.json({ entries: rows, page });
+  })
+  .get("/admin/settings", async (c) => c.json(await getSettings(c.get("db"))))
+
+  .put("/admin/settings", async (c) => {
+    const db = c.get("db");
+    const admin = adminOf(c);
+    const body = platformSettingsSchema.parse(await c.req.json());
+    const before = await getSettings(db);
+    await saveSettings(db, body);
+    // Only what changed goes in the log.
+    const changed = (Object.keys(body) as (keyof typeof body)[]).filter((k) => JSON.stringify(body[k]) !== JSON.stringify(before[k]));
+    await audit(db, c, admin, {
+      action: "settings.updated",
+      targetType: "platform",
+      details: Object.fromEntries(changed.map((k) => [k, { from: before[k], to: body[k] }])),
+    });
+    return c.json(body);
+  })
+
+  .get("/admin/users", async (c) => {
+    const db = c.get("db");
+    const { q, page } = pageQuery.parse(c.req.query());
+    const cond = q ? or(ilike(users.email, like(q)), ilike(users.name, like(q)), ilike(customers.orgNameAr, like(q))) : undefined;
+    const [[total], rows] = await inOrder([
+      db.select({ n: count() }).from(users).innerJoin(customers, eq(customers.id, users.customerId)).where(cond),
+      db
+        .select({
+          id: users.id,
+          name: users.name,
+          email: users.email,
+          role: users.role,
+          status: users.status,
+          customerId: users.customerId,
+          customer: customers.orgNameAr,
+          createdAt: users.createdAt,
+          lastSeen: sql<string | null>`(select max(s.created_at) from sessions s where s.user_id = "users"."id")`,
+        })
+        .from(users)
+        .innerJoin(customers, eq(customers.id, users.customerId))
+        .where(cond)
+        .orderBy(desc(users.createdAt))
+        .limit(PAGE)
+        .offset((page - 1) * PAGE),
+    ]);
+    return c.json({ users: rows, total: total!.n, page, pageSize: PAGE });
+  })
+
+  .patch("/admin/users/:id", async (c) => {
+    const db = c.get("db");
+    const admin = adminOf(c);
+    const id = idParam(c, "المستخدم");
+    const { status } = userStatusBody.parse(await c.req.json());
+    if (id === admin.id) throw new HttpError(409, "conflict", "own_user", "لا يمكنك إيقاف حسابك أنت");
+    const [u] = await db.update(users).set({ status, updatedAt: new Date() }).where(eq(users.id, id)).returning({ email: users.email });
+    if (!u) throw notFound("المستخدم");
+    if (status === "disabled") await db.delete(sessions).where(eq(sessions.userId, id));
+    await audit(db, c, admin, { action: `user.${status === "disabled" ? "disabled" : "enabled"}`, targetType: "user", targetId: id, details: { email: u.email } });
+    return c.json({ ok: true });
+  })
+
+  .post("/admin/users/:id/sign-out", async (c) => {
+    const db = c.get("db");
+    const admin = adminOf(c);
+    const id = idParam(c, "المستخدم");
+    const [u] = await db.select({ email: users.email }).from(users).where(eq(users.id, id));
+    if (!u) throw notFound("المستخدم");
+    const gone = await db.delete(sessions).where(eq(sessions.userId, id)).returning({ id: sessions.id });
+    await audit(db, c, admin, { action: "user.signed_out", targetType: "user", targetId: id, details: { email: u.email, sessions: gone.length } });
+    return c.json({ ok: true, sessions: gone.length });
+  })
+
+  /** Which integrations have their keys, and whether the database answers. Never returns a key. */
+  .get("/admin/system", async (c) => {
+    const db = c.get("db");
+    const t0 = Date.now();
+    let dbOk = true;
+    try {
+      await db.execute(sql`select 1`);
+    } catch {
+      dbOk = false;
+    }
+    const dbMs = Date.now() - t0;
+    const [lastAlert] = await db.select({ at: sql<string | null>`max(${alertLogs.createdAt})` }).from(alertLogs);
+    const [lastSync] = await db.select({ at: sql<string | null>`max(${googleLocations.lastSyncAt})` }).from(googleLocations);
+    return c.json({
+      integrations: {
+        ai: !!c.get("ai"),
+        email: !!emailConfig().mailer,
+        google: !!opts.google,
+        paymob: !!opts.paymob,
+        cron: !!opts.cronSecret,
+      },
+      database: { ok: dbOk, ms: dbMs },
+      lastAlertAt: lastAlert?.at ?? null,
+      lastGoogleSyncAt: lastSync?.at ?? null,
+      admins: adminCount(),
+    });
+  })
+
+  /** In-app notice to every user of one account or of all accounts. No email is sent. */
+  .post("/admin/announcements", async (c) => {
+    const db = c.get("db");
+    const admin = adminOf(c);
+    const body = announcementBody.parse(await c.req.json());
+    const target = db
+      .select({ id: users.id })
+      .from(users)
+      .innerJoin(customers, eq(customers.id, users.customerId))
+      .where(and(eq(users.status, "active"), isNull(customers.suspendedAt), body.customerId ? eq(users.customerId, body.customerId) : undefined));
+    const people = await target;
+    if (!people.length) throw new HttpError(422, "validation_error", "no_recipients", "لا يوجد مستخدمون نشطون في هذا الاختيار");
+    for (let i = 0; i < people.length; i += 500)
+      await db.insert(notifications).values(
+        people.slice(i, i + 500).map((p) => ({ userId: p.id, type: "announcement", payload: { title: body.title, body: body.body } })),
+      );
+    await audit(db, c, admin, {
+      action: "announcement.sent",
+      targetType: body.customerId ? "customer" : "platform",
+      targetId: body.customerId ?? undefined,
+      details: { title: body.title, recipients: people.length },
+    });
+    return c.json({ ok: true, recipients: people.length }, 201);
   });

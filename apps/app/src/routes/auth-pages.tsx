@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { api } from "@/lib/api";
 import { useRegister, useSignIn } from "@/lib/auth";
 import { featuresQuery } from "@/lib/features";
+import { publicSettingsQuery, supportHref } from "@/lib/platform";
 import { safeRedirect } from "@/router";
 
 function AuthLayout({ children }: { children: ReactNode }) {
@@ -175,7 +176,41 @@ export function SignInPage() {
   );
 }
 
+function SignupsClosed() {
+  const { t } = useTranslation();
+  const { to } = useLocalePath();
+  const { data } = useQuery(publicSettingsQuery);
+  const contact = supportHref(data?.support);
+  return (
+    <AuthLayout>
+      <div className="w-full max-w-sm space-y-4 text-center">
+        <h1 className="text-2xl font-bold">{t("register.closedTitle")}</h1>
+        <p className="text-sm text-muted-foreground">{t("register.closedBody")}</p>
+        {contact && (
+          <Button asChild variant="outline" className="h-11 w-full">
+            <a href={contact} target="_blank" rel="noreferrer">
+              {t("register.closedContact")}
+            </a>
+          </Button>
+        )}
+        <p className="text-sm text-muted-foreground">
+          {t("signIn.haveAccount")}{" "}
+          <Link to={to("/sign-in")} className="font-medium text-primary hover:underline">
+            {t("signIn.signInLink")}
+          </Link>
+        </p>
+      </div>
+    </AuthLayout>
+  );
+}
+
 export function RegisterPage() {
+  const { data: settings } = useQuery(publicSettingsQuery);
+  if (settings && !settings.signupsOpen) return <SignupsClosed />;
+  return <RegisterForm links={settings?.links} />;
+}
+
+function RegisterForm({ links }: { links?: { terms: string; privacy: string } }) {
   const { t } = useTranslation();
   const { to, lang } = useLocalePath();
   const navigate = useNavigate();
@@ -271,6 +306,21 @@ export function RegisterPage() {
               />
               {t("register.terms")}
             </label>
+            {(links?.terms || links?.privacy) && (
+              <p className="ps-6 text-xs text-muted-foreground">
+                {links.terms && (
+                  <a href={links.terms} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+                    {t("register.termsLink")}
+                  </a>
+                )}
+                {links.terms && links.privacy && " · "}
+                {links.privacy && (
+                  <a href={links.privacy} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+                    {t("register.privacyLink")}
+                  </a>
+                )}
+              </p>
+            )}
             {fieldErr("acceptTerms") && (
               <p className="text-xs text-destructive">
                 {fieldErr("acceptTerms")}

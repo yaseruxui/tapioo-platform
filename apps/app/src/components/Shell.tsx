@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Bell, ChevronsUpDown, HelpCircle, Languages, LogOut, Palette, Settings, ShieldCheck } from "lucide-react";
+import { Bell, ChevronsUpDown, HelpCircle, Info, Languages, LogOut, Palette, Settings, ShieldCheck, TriangleAlert } from "lucide-react";
 import { Direction } from "radix-ui";
 import { useTranslation } from "react-i18next";
 import { Logo } from "@/components/Logo";
@@ -43,6 +43,8 @@ import { langFromPath } from "@/i18n";
 import { meQuery, useSignOut } from "@/lib/auth";
 import { unreadCountQuery } from "@/lib/complaints";
 import { NAV, NAV_GROUPS } from "@/lib/nav";
+import { publicSettingsQuery, supportHref } from "@/lib/platform";
+import { cn } from "@/lib/utils";
 
 /** Prefix a dashboard path with /en when the UI is in English. */
 export function useLocalePath() {
@@ -156,10 +158,7 @@ function AppSidebar({ side }: { side: "left" | "right" }) {
                       {t("header.language")}
                     </a>
                   </DropdownMenuItem>
-                  <DropdownMenuItem disabled>
-                    <HelpCircle />
-                    {t("user.help")}
-                  </DropdownMenuItem>
+                  <HelpItem />
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
@@ -235,6 +234,48 @@ function Topbar() {
   );
 }
 
+/** Opens the support WhatsApp or email the Tapioo team set in the admin panel. */
+function HelpItem() {
+  const { t } = useTranslation();
+  const { data } = useQuery(publicSettingsQuery);
+  const href = supportHref(data?.support);
+  if (!href)
+    return (
+      <DropdownMenuItem disabled>
+        <HelpCircle />
+        {t("user.help")}
+      </DropdownMenuItem>
+    );
+  return (
+    <DropdownMenuItem asChild>
+      <a href={href} target="_blank" rel="noreferrer">
+        <HelpCircle />
+        {t("user.help")}
+      </a>
+    </DropdownMenuItem>
+  );
+}
+
+/** A notice from the Tapioo team to everyone on the platform. */
+function PlatformBanner() {
+  const { data } = useQuery(publicSettingsQuery);
+  const b = data?.banner;
+  if (!b) return null;
+  const Icon = b.tone === "warning" ? TriangleAlert : Info;
+  return (
+    <div
+      role="status"
+      className={cn(
+        "flex items-center gap-2 border-b px-4 py-2 text-sm md:px-6",
+        b.tone === "warning" ? "bg-warning/10 text-foreground" : "bg-primary/5 text-foreground",
+      )}
+    >
+      <Icon className={cn("size-4 shrink-0", b.tone === "warning" ? "text-warning" : "text-primary")} />
+      <span>{b.text}</span>
+    </div>
+  );
+}
+
 export function Shell() {
   const { lang } = useLocalePath();
   const dir = lang === "ar" ? "rtl" : "ltr";
@@ -244,6 +285,7 @@ export function Shell() {
         <AppSidebar side={lang === "ar" ? "right" : "left"} />
         <SidebarInset className="min-w-0">
           <Topbar />
+          <PlatformBanner />
           <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
             <Outlet />
           </main>
