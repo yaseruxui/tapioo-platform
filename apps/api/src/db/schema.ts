@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import type { AlertEvent, AlertFrequency, SurveyContent } from "@tapioo/shared";
+import type { AiReport, AlertEvent, AlertFrequency, SurveyContent } from "@tapioo/shared";
 import { boolean, index, integer, jsonb, pgEnum, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /** Phase 1 tables: organisation, users, grants, brand theme, sessions, activity log (spec §6). */
@@ -367,4 +367,24 @@ export const embedWidgets = pgTable(
     ...timestamps,
   },
   (t) => [uniqueIndex("embed_widgets_survey_idx").on(t.surveyId), uniqueIndex("embed_widgets_token_idx").on(t.token)],
+);
+
+/** Phase 7: AI reports kept so the owner can compare them over time. */
+export const aiReports = pgTable(
+  "ai_reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+    surveyId: uuid("survey_id").notNull().references(() => surveys.id, { onDelete: "cascade" }),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    language: text("language").notNull(),
+    rangeFrom: timestamp("range_from", { withTimezone: true }),
+    rangeTo: timestamp("range_to", { withTimezone: true }),
+    responses: integer("responses").notNull(),
+    comments: integer("comments").notNull(),
+    averageScore: real("average_score"),
+    report: jsonb("report").$type<AiReport>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("ai_reports_survey_idx").on(t.surveyId, t.createdAt)],
 );

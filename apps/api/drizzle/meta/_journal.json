@@ -85,6 +85,13 @@
       "when": 1796246651744,
       "tag": "0011_embed_widgets",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796276073609,
+      "tag": "0012_ai_reports",
+      "breakpoints": true
     }
   ]
 }

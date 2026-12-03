@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { FormError, useErrorText } from "@/components/form";
 import { Page, PageHeader } from "@/components/Page";
 import { answerText, ScoreBadge } from "@/components/survey/ResultsTab";
+import { SuggestReply } from "@/components/ai/SuggestReply";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -326,6 +327,8 @@ function ComplaintBody({ id }: { id: string }) {
             ))}
           </ol>
         </section>
+
+        <SuggestReply complaintId={id} />
 
         <section className="space-y-3">
           <h3 className="text-sm font-semibold">{t("complaints.comments")}</h3>

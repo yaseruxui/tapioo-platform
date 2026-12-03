@@ -1,5 +1,7 @@
 import { randomInt } from "node:crypto";
 import {
+  can,
+  PERMISSIONS,
   CREATABLE_SURVEY_TYPES,
   maxAchievableScore,
   scoreResponse,
@@ -150,10 +152,13 @@ export const surveyRoutes = new Hono<AppEnv>()
   .get("/surveys/:id", async (c) => {
     const s = c.get("session")!;
     const row = await loadSurvey(c.get("db"), s.customer.id, c.req.param("id"));
-    const visible = visibleIds(await actorOf(c.get("db"), s), "survey");
+    const actor = await actorOf(c.get("db"), s);
+    const visible = visibleIds(actor, "survey");
     if (visible !== "ALL" && !visible.has(row.id)) throw notFound("الاستبيان");
     const [link] = await c.get("db").select().from(shareLinks).where(eq(shareLinks.surveyId, row.id)).limit(1);
-    return c.json({ ...surveyView(row), content: row.content, shareCode: link?.code ?? null });
+    // What this user may do here, so the dashboard shows only what will work.
+    const permissions = PERMISSIONS.surveys.filter((p) => can(actor, p, { type: "survey", id: row.id }));
+    return c.json({ ...surveyView(row), content: row.content, shareCode: link?.code ?? null, permissions });
   })
 
   .put("/surveys/:id", async (c) => {

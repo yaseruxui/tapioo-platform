@@ -15,7 +15,9 @@ import { memberRoutes } from "./routes/members.js";
 import { alertRoutes, cronRoutes } from "./routes/alerts.js";
 import { standRedirect, standRoutes } from "./routes/stands.js";
 import { storeRoutes } from "./routes/store.js";
+import type { Ai } from "./lib/ai.js";
 import { embedRoutes } from "./routes/embed.js";
+import { aiRoutes } from "./routes/ai.js";
 import type { PaymobConfig } from "./lib/paymob.js";
 import { resultRoutes } from "./routes/results.js";
 import { surveyRoutes } from "./routes/surveys.js";
@@ -35,6 +37,8 @@ export interface AppOptions {
   paymob?: PaymobConfig;
   /** Test hook for Paymob calls. */
   paymobFetch?: typeof fetch;
+  /** AI features stay off without it. */
+  ai?: Ai;
 }
 
 const UNSAFE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -69,6 +73,7 @@ export function createApp(opts: AppOptions) {
 
   app.use("*", async (c, next) => {
     c.set("db", opts.db);
+    c.set("ai", opts.ai);
     c.set("secureCookies", opts.secureCookies ?? appOrigin.startsWith("https://"));
     c.set("session", await loadSession(opts.db, c));
     await next();
@@ -85,6 +90,7 @@ export function createApp(opts: AppOptions) {
   app.route("/", alertRoutes);
   app.route("/", standRoutes);
   app.route("/", embedRoutes);
+  app.route("/", aiRoutes);
   app.route("/", standRedirect(opts.db));
   app.route("/", storeRoutes(opts.paymob, opts.paymobFetch));
   app.route("/", cronRoutes(opts.cronSecret));

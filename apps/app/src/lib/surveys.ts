@@ -22,6 +22,8 @@ export interface SurveySummary {
 export interface SurveyDetail extends Omit<SurveySummary, "results" | "avgScore"> {
   content: SurveyContent;
   shareCode: string | null;
+  /** Survey permissions the current user has here (owners: all). */
+  permissions: string[];
 }
 
 export interface ResultRow {

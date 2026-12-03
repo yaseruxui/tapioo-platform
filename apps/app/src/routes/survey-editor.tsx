@@ -55,6 +55,8 @@ import { surveyQuery, useSaveSurvey, useSurveyAction, type SurveyDetail } from "
 import { AnalyticsTab } from "@/components/survey/AnalyticsTab";
 import { ResultsTab } from "@/components/survey/ResultsTab";
 import { EmbedTab } from "@/components/survey/EmbedTab";
+import { AiReportTab } from "@/components/survey/AiReportTab";
+import { TranslateButtons } from "@/components/ai/TranslateButtons";
 import { cn } from "@/lib/utils";
 import { StatusBadge } from "@/routes/surveys";
 
@@ -64,8 +66,8 @@ const DEFAULT_BRAND: RunnerBrand = {
   colors: { primary: "#2f6bfb", background: "#f5f7fb", card: "#ffffff", text: "#0a1220", buttonText: "#ffffff" },
 };
 
-type Tab = "questions" | "settings" | "pages" | "results" | "analytics" | "embed";
-const TABS: Tab[] = ["questions", "settings", "pages", "results", "analytics", "embed"];
+type Tab = "questions" | "settings" | "pages" | "results" | "analytics" | "ai" | "embed";
+const TABS: Tab[] = ["questions", "settings", "pages", "results", "analytics", "ai", "embed"];
 
 export function SurveyEditorPage() {
   const { surveyId } = useParams({ strict: false }) as { surveyId: string };
@@ -282,7 +284,7 @@ function Editor({ survey }: { survey: SurveyDetail }) {
         <Tabs value={tab} onValueChange={setTab} className="min-w-0 gap-4">
           <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
             <TabsList>
-              {TABS.filter((k) => k !== "embed" || isOwner).map((k) => (
+              {TABS.filter((k) => (k !== "embed" || isOwner) && (k !== "ai" || (survey.permissions ?? []).includes("survey.aiReport.run"))).map((k) => (
                 <TabsTrigger key={k} value={k} className="px-4">
                   {t(`editor.tabs.${k}`)}
                 </TabsTrigger>
@@ -353,7 +355,7 @@ function Editor({ survey }: { survey: SurveyDetail }) {
           </TabsContent>
 
           <TabsContent value="settings">
-            <SettingsTab draft={draft} setDraft={setDraft} readOnly={readOnly} locked={locked} invalidPaths={invalidPaths} />
+            <SettingsTab surveyId={survey.id} draft={draft} setDraft={setDraft} readOnly={readOnly} locked={locked} invalidPaths={invalidPaths} />
           </TabsContent>
 
           <TabsContent value="pages">
@@ -366,6 +368,10 @@ function Editor({ survey }: { survey: SurveyDetail }) {
 
           <TabsContent value="analytics">
             <AnalyticsTab survey={survey} />
+          </TabsContent>
+
+          <TabsContent value="ai">
+            <AiReportTab survey={survey} />
           </TabsContent>
 
           {isOwner && (
@@ -545,12 +551,14 @@ function Row({ title, hint, children }: { title: string; hint?: string; children
 }
 
 function SettingsTab({
+  surveyId,
   draft,
   setDraft,
   readOnly,
   locked,
   invalidPaths,
 }: {
+  surveyId: string;
   draft: Draft;
   setDraft: React.Dispatch<React.SetStateAction<Draft>>;
   readOnly: boolean;
@@ -589,6 +597,11 @@ function SettingsTab({
               </SelectContent>
             </Select>
           </Row>
+          {c.language === "both" && !readOnly && (
+            <Row title={t("ai.translateTitle")} hint={t("ai.translateHint")}>
+              <TranslateButtons surveyId={surveyId} content={c} onDone={(content) => setDraft((d) => ({ ...d, content }))} />
+            </Row>
+          )}
           <Row title={t("editor.endDate")} hint={t("editor.endDateHint")}>
             <div className="flex gap-2">
               <Input

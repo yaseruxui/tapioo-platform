@@ -50,7 +50,7 @@ export async function openComplaint(db: Db, r: { id: string; surveyId: string; c
   }
 }
 
-async function loadThread(c: Context<AppEnv>, id: string) {
+export async function loadThread(c: Context<AppEnv>, id: string) {
   const s = c.get("session")!;
   if (!uuid.safeParse(id).success) throw notFound("الشكوى");
   const db = c.get("db");

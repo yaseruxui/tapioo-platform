@@ -242,7 +242,10 @@
     "same_password": "Choose a new password that's different from the current one",
     "forbidden": "You don't have permission to do this",
     "bad_text_question": "Choose a text question from the survey",
-    "bad_name_question": "The name question is not valid"
+    "bad_name_question": "The name question is not valid",
+    "ai_not_configured": "AI features aren't turned on yet.",
+    "ai_failed": "The AI request couldn't be completed. Try again shortly.",
+    "not_enough_comments": "Not enough comments for a report. You need at least 3 in the chosen period."
   },
   "timezones": {
     "Africa/Cairo": "Cairo (GMT+2)",
@@ -430,7 +433,8 @@
       "responses": "Responses",
       "results": "Results",
       "analytics": "Analytics",
-      "embed": "Widget"
+      "embed": "Widget",
+      "ai": "AI report"
     },
     "notFound": "We couldn't find this survey",
     "backToList": "Back to surveys",
@@ -1003,5 +1007,48 @@
     "noTextTitle": "No text question",
     "noTextHint": "Add a Text question to the survey and save it, then come back here to create the widget.",
     "questionN": "Question {{n}}"
+  },
+  "ai": {
+    "notEnabled": "This feature needs AI to be turned on in the server settings.",
+    "notEnabledLong": "The AI report reads your customers' comments and sums up what they said. It starts working once an AI key is added in the server settings.",
+    "replyTitle": "Suggested reply to the customer",
+    "suggest": "Suggest a reply",
+    "again": "Another suggestion",
+    "copy": "Copy reply",
+    "replyHint": "Review and edit the reply before sending it to the customer. Nothing is sent automatically.",
+    "reportTitle": "AI report",
+    "reportHint": "Reads your customers' comments and sums up what they praise and complain about, with suggested next steps. Phone numbers and emails are removed before sending.",
+    "range": "Period",
+    "ranges": {
+      "30": "Last 30 days",
+      "90": "Last 90 days",
+      "all": "All time"
+    },
+    "generate": "Create report",
+    "generating": "Creating report…",
+    "history": "Earlier reports",
+    "noReports": "No reports yet. Pick a period and click “Create report”.",
+    "summary": "Summary",
+    "basedOn": "Responses: {{responses}} · Comments: {{comments}}",
+    "strengths": "What customers praise",
+    "issues": "What customers complain about",
+    "topics": "Topics",
+    "actions": "Suggested steps",
+    "none": "Nothing notable",
+    "sentiment": {
+      "positive": "Positive",
+      "mixed": "Mixed",
+      "negative": "Negative"
+    },
+    "mentions_one": "Mentioned in 1 comment",
+    "mentions_other": "Mentioned in {{count}} comments",
+    "disclaimer": "This report is written by AI and may contain mistakes. Check the original comments in the Results tab before deciding.",
+    "translateTitle": "Auto-translate",
+    "translateHint": "Fills empty texts in the other language. It doesn't change what you wrote, and nothing is saved until you click “Save changes”.",
+    "fillEnglish": "Fill English from Arabic",
+    "fillArabic": "Fill Arabic from English",
+    "translated_one": "1 text translated. Review it, then save.",
+    "translated_other": "{{count}} texts translated. Review them, then save.",
+    "nothingToTranslate": "Everything is already translated."
   }
 }
