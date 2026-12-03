@@ -482,3 +482,17 @@ export const posInvoices = pgTable(
   },
   (t) => [uniqueIndex("pos_invoices_token_idx").on(t.token), uniqueIndex("pos_invoices_order_idx").on(t.customerId, t.surveyId, t.order)],
 );
+
+/** One-time password reset links sent by email. Only a hash of the token is stored. */
+export const passwordResets = pgTable(
+  "password_resets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("password_resets_token_idx").on(t.tokenHash), index("password_resets_user_idx").on(t.userId)],
+);

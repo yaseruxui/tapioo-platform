@@ -20,6 +20,7 @@ import { embedRoutes } from "./routes/embed.js";
 import { aiRoutes } from "./routes/ai.js";
 import { googleRoutes } from "./routes/google.js";
 import { posRoutes } from "./routes/pos.js";
+import { configureEmail, type Mailer } from "./lib/email.js";
 import type { GoogleConfig } from "./lib/google.js";
 import type { PaymobConfig } from "./lib/paymob.js";
 import { resultRoutes } from "./routes/results.js";
@@ -44,6 +45,8 @@ export interface AppOptions {
   ai?: Ai;
   /** Google Business Profile OAuth client; the reviews page explains what is missing without it. */
   google?: GoogleConfig;
+  /** Outgoing email; alerts stay in-app and password reset is off without it. */
+  mailer?: Mailer;
 }
 
 const UNSAFE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -58,6 +61,7 @@ function safeHost(origin: string): string | null {
 
 export function createApp(opts: AppOptions) {
   const appOrigin = opts.appOrigin ?? "http://localhost:5173";
+  configureEmail({ mailer: opts.mailer, appOrigin });
   const app = new Hono<AppEnv>().basePath("/api");
 
   app.use("*", secureHeaders());

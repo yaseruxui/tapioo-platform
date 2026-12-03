@@ -256,7 +256,9 @@
     "google_error": "Couldn't reach Google. Try again later",
     "invoice_used": "This invoice has already been rated",
     "survey_not_live": "The survey isn't live. Launch it first",
-    "too_many_keys": "You've reached the maximum number of keys"
+    "too_many_keys": "You've reached the maximum number of keys",
+    "reset_expired": "This link has expired or was already used. Request a new one",
+    "email_not_configured": "Email isn't set up yet. Contact your account owner"
   },
   "timezones": {
     "Africa/Cairo": "Cairo (GMT+2)",
@@ -823,7 +825,8 @@
       "response_none_other": "“{{name}}”: no responses for {{count}} days",
       "complaint_stale_one": "“{{name}}”: complaints open over 1 day: {{n}}",
       "complaint_stale_other": "“{{name}}”: complaints open over {{count}} days: {{n}}"
-    }
+    },
+    "emailOn": "Alerts arrive in the app and by email to each recipient."
   },
   "stands": {
     "subtitle": "NFC and QR tools in your branch. Change where they point any time without reprinting, and see how often they're read.",
@@ -1217,5 +1220,21 @@
       "branch": "Branch",
       "amount": "Amount"
     }
+  },
+  "reset": {
+    "forgotTitle": "Forgot your password?",
+    "forgotHint": "Enter your email and we'll send you a link to set a new password.",
+    "send": "Send link",
+    "sentTitle": "Check your email",
+    "sentHint": "If this email has an account, you'll get a link that works for 30 minutes. Check your spam folder if you don't see it.",
+    "back": "Back to sign in",
+    "newTitle": "New password",
+    "newPassword": "New password",
+    "confirm": "Confirm password",
+    "mismatch": "Passwords don't match",
+    "save": "Save password",
+    "doneTitle": "Password changed",
+    "doneHint": "We signed you out on every device. Sign in with your new password.",
+    "again": "Request a new link"
   }
 }

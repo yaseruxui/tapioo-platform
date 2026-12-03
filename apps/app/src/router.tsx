@@ -1,12 +1,23 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from "@tanstack/react-router";
+import {
+  createRootRouteWithContext,
+  createRoute,
+  createRouter,
+  Outlet,
+  redirect,
+} from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Shell } from "@/components/Shell";
 import { applyDocumentLang, langFromPath } from "@/i18n";
 import { meQuery } from "@/lib/auth";
 import { NAV, type NavItem } from "@/lib/nav";
-import { RegisterPage, SignInPage } from "@/routes/auth-pages";
+import {
+  ForgotPasswordPage,
+  RegisterPage,
+  ResetPasswordPage,
+  SignInPage,
+} from "@/routes/auth-pages";
 import { BrandPage } from "@/routes/brand";
 import { AlertsPage } from "@/routes/alerts";
 import { EmployeesPage } from "@/routes/employees";
@@ -53,11 +64,17 @@ function Root() {
   return <Outlet />;
 }
 
-const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({ component: Root });
+const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  component: Root,
+});
 
 /** Only allow redirects back to our own paths. */
 export function safeRedirect(target: unknown, fallback: string): string {
-  return typeof target === "string" && target.startsWith("/") && !target.startsWith("//") ? target : fallback;
+  return typeof target === "string" &&
+    target.startsWith("/") &&
+    !target.startsWith("//")
+    ? target
+    : fallback;
 }
 
 /** Builds the same tree for Arabic (/) and English (/en). */
@@ -65,11 +82,17 @@ function localeTree(prefix: "" | "/en") {
   const home = `${prefix}/surveys`;
 
   // Signed-in users skip the auth pages.
-  const guestOnly = async ({ context }: { context: { queryClient: QueryClient } }) => {
+  const guestOnly = async ({
+    context,
+  }: {
+    context: { queryClient: QueryClient };
+  }) => {
     const me = await context.queryClient.ensureQueryData(meQuery);
     if (me) throw redirect({ href: home });
   };
-  const validateSearch = (s: Record<string, unknown>) => ({ redirect: typeof s.redirect === "string" ? s.redirect : undefined });
+  const validateSearch = (s: Record<string, unknown>) => ({
+    redirect: typeof s.redirect === "string" ? s.redirect : undefined,
+  });
 
   const signIn = createRoute({
     getParentRoute: () => rootRoute,
@@ -85,13 +108,29 @@ function localeTree(prefix: "" | "/en") {
     component: RegisterPage,
   });
 
+  const forgot = createRoute({
+    getParentRoute: () => rootRoute,
+    path: `${prefix}/forgot-password`,
+    beforeLoad: guestOnly,
+    component: ForgotPasswordPage,
+  });
+  // No guest check: someone signed in on another device can still finish a reset.
+  const reset = createRoute({
+    getParentRoute: () => rootRoute,
+    path: `${prefix}/reset-password`,
+    component: ResetPasswordPage,
+  });
+
   // Everything inside the dashboard needs a session.
   const shell = createRoute({
     getParentRoute: () => rootRoute,
     id: `shell${prefix || "-ar"}`,
     beforeLoad: async ({ context, location }) => {
       const me = await context.queryClient.ensureQueryData(meQuery);
-      if (!me) throw redirect({ href: `${prefix}/sign-in?redirect=${encodeURIComponent(location.href)}` });
+      if (!me)
+        throw redirect({
+          href: `${prefix}/sign-in?redirect=${encodeURIComponent(location.href)}`,
+        });
       return { me };
     },
     component: Shell,
@@ -113,21 +152,53 @@ function localeTree(prefix: "" | "/en") {
   const editor = createRoute({
     getParentRoute: () => shell,
     path: `${prefix}/surveys/$surveyId`,
-    validateSearch: (s: Record<string, unknown>) => ({ tab: typeof s.tab === "string" ? s.tab : undefined }),
+    validateSearch: (s: Record<string, unknown>) => ({
+      tab: typeof s.tab === "string" ? s.tab : undefined,
+    }),
     component: SurveyEditorPage,
   });
-  return [index, signIn, register, shell.addChildren([...pages, editor])];
+  return [
+    index,
+    signIn,
+    register,
+    forgot,
+    reset,
+    shell.addChildren([...pages, editor]),
+  ];
 }
 
 /** Public respondent page: no sign-in, no dashboard chrome. */
-const publicSurvey = createRoute({ getParentRoute: () => rootRoute, path: "/s/$code", component: PublicSurveyPage });
+const publicSurvey = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/s/$code",
+  component: PublicSurveyPage,
+});
 
-const standOff = createRoute({ getParentRoute: () => rootRoute, path: "/stand-off", component: StandOffPage });
-const embedWidget = createRoute({ getParentRoute: () => rootRoute, path: "/w/$token", component: EmbedWidgetPage });
-const routeTree = rootRoute.addChildren([...localeTree(""), ...localeTree("/en"), publicSurvey, standOff, embedWidget]);
+const standOff = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/stand-off",
+  component: StandOffPage,
+});
+const embedWidget = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/w/$token",
+  component: EmbedWidgetPage,
+});
+const routeTree = rootRoute.addChildren([
+  ...localeTree(""),
+  ...localeTree("/en"),
+  publicSurvey,
+  standOff,
+  embedWidget,
+]);
 
 export function createAppRouter(queryClient: QueryClient) {
-  return createRouter({ routeTree, context: { queryClient }, defaultPreload: "intent", defaultPreloadStaleTime: 0 });
+  return createRouter({
+    routeTree,
+    context: { queryClient },
+    defaultPreload: "intent",
+    defaultPreloadStaleTime: 0,
+  });
 }
 
 export let router: ReturnType<typeof createAppRouter>;
