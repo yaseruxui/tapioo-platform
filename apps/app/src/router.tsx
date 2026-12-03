@@ -12,6 +12,7 @@ import { AlertsPage } from "@/routes/alerts";
 import { EmployeesPage } from "@/routes/employees";
 import { ComplaintsPage } from "@/routes/complaints";
 import { NotificationsPage } from "@/routes/notifications";
+import { GoogleReviewsPage } from "@/routes/google-reviews";
 import { PlaceholderPage } from "@/routes/pages";
 import { PublicSurveyPage, StandOffPage } from "@/routes/public-survey";
 import { EmbedWidgetPage } from "@/routes/embed-widget";
@@ -24,6 +25,7 @@ import { SettingsPage } from "@/routes/settings";
 /** Pages that are built; every other nav item shows what its phase will add. */
 const PAGES: Partial<Record<NavItem["key"], () => React.ReactNode>> = {
   surveys: SurveysPage,
+  google: GoogleReviewsPage,
   alerts: AlertsPage,
   stands: StandsPage,
   store: StorePage,

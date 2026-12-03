@@ -7,6 +7,9 @@ import { alertLogs, smartAlerts, surveys, users } from "../db/schema.js";
 import { actorOf, requirePermission, visibleIds } from "../lib/access.js";
 import { logActivity } from "../lib/activity.js";
 import { runScheduledAlerts } from "../lib/alerts.js";
+import type { Ai } from "../lib/ai.js";
+import { syncAllGoogle } from "../lib/google-sync.js";
+import type { GoogleConfig } from "../lib/google.js";
 import type { AppEnv } from "../lib/env.js";
 import { HttpError, notFound } from "../lib/errors.js";
 import { requireAuth } from "./auth.js";
@@ -145,11 +148,14 @@ export const alertRoutes = new Hono<AppEnv>()
  * Daily run of scheduled alerts, called by Vercel Cron with
  * `Authorization: Bearer <CRON_SECRET>`. Without a secret configured it stays off.
  */
-export const cronRoutes = (secret: string | undefined) =>
+export const cronRoutes = (secret: string | undefined, googleCfg?: GoogleConfig, ai?: Ai) =>
   new Hono<AppEnv>().get("/cron/alerts", async (c) => {
     if (!secret) throw new HttpError(503, "server_error", "cron_off", "التشغيل المجدول غير مفعّل");
     const got = Buffer.from(c.req.header("authorization") ?? "");
     const want = Buffer.from(`Bearer ${secret}`);
     if (got.length !== want.length || !timingSafeEqual(got, want)) throw new HttpError(401, "auth_error", "unauthorized", "غير مصرح");
-    return c.json(await runScheduledAlerts(c.get("db")));
+    const alerts = await runScheduledAlerts(c.get("db"));
+    // Google reviews ride on the same schedule: pull new ones, then auto-reply where the owner allowed it.
+    const google = await syncAllGoogle(c.get("db"), googleCfg, ai).catch((e) => (console.error("google cron", e), { customers: 0 }));
+    return c.json({ ...alerts, google });
   });

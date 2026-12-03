@@ -18,6 +18,8 @@ import { storeRoutes } from "./routes/store.js";
 import type { Ai } from "./lib/ai.js";
 import { embedRoutes } from "./routes/embed.js";
 import { aiRoutes } from "./routes/ai.js";
+import { googleRoutes } from "./routes/google.js";
+import type { GoogleConfig } from "./lib/google.js";
 import type { PaymobConfig } from "./lib/paymob.js";
 import { resultRoutes } from "./routes/results.js";
 import { surveyRoutes } from "./routes/surveys.js";
@@ -39,6 +41,8 @@ export interface AppOptions {
   paymobFetch?: typeof fetch;
   /** AI features stay off without it. */
   ai?: Ai;
+  /** Google Business Profile OAuth client; the reviews page explains what is missing without it. */
+  google?: GoogleConfig;
 }
 
 const UNSAFE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -91,9 +95,10 @@ export function createApp(opts: AppOptions) {
   app.route("/", standRoutes);
   app.route("/", embedRoutes);
   app.route("/", aiRoutes);
+  app.route("/", googleRoutes(opts.google));
   app.route("/", standRedirect(opts.db));
   app.route("/", storeRoutes(opts.paymob, opts.paymobFetch));
-  app.route("/", cronRoutes(opts.cronSecret));
+  app.route("/", cronRoutes(opts.cronSecret, opts.google, opts.ai));
   app.route("/", participantRoutes(opts.participantLimiter));
 
   app.notFound(() => {

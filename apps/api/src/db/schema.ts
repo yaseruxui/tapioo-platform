@@ -388,3 +388,60 @@ export const aiReports = pgTable(
   },
   (t) => [index("ai_reports_survey_idx").on(t.surveyId, t.createdAt)],
 );
+
+/** Phase 4: one Google Business Profile connection per organization. The refresh token is encrypted. */
+export const googleConnections = pgTable(
+  "google_connections",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+    connectedBy: uuid("connected_by").references(() => users.id, { onDelete: "set null" }),
+    refreshToken: text("refresh_token").notNull(),
+    /** Extra guidance for AI replies: tone, sign-off, things to mention or avoid. */
+    replyInstructions: text("reply_instructions").notNull().default(""),
+    autoReply: boolean("auto_reply").notNull().default(false),
+    /** Auto-reply only to reviews with at least this many stars; lower ones wait for a person. */
+    autoReplyMinStars: integer("auto_reply_min_stars").notNull().default(4),
+    lastError: text("last_error"),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("google_connections_customer_idx").on(t.customerId)],
+);
+
+export const googleLocations = pgTable(
+  "google_locations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+    /** "accounts/1/locations/2" */
+    name: text("name").notNull(),
+    title: text("title").notNull(),
+    address: text("address"),
+    lastSyncAt: timestamp("last_sync_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("google_locations_customer_name_idx").on(t.customerId, t.name)],
+);
+
+export const googleReviews = pgTable(
+  "google_reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+    locationId: uuid("location_id").notNull().references(() => googleLocations.id, { onDelete: "cascade" }),
+    /** "accounts/1/locations/2/reviews/abc" */
+    name: text("name").notNull(),
+    reviewer: text("reviewer"),
+    stars: integer("stars").notNull(),
+    comment: text("comment"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    reply: text("reply"),
+    repliedAt: timestamp("replied_at", { withTimezone: true }),
+    /** Who published the reply from Tapioo; null when written on Google or by auto-reply. */
+    repliedBy: uuid("replied_by").references(() => users.id, { onDelete: "set null" }),
+    autoReplied: boolean("auto_replied").notNull().default(false),
+    draft: text("draft"),
+  },
+  (t) => [uniqueIndex("google_reviews_customer_name_idx").on(t.customerId, t.name), index("google_reviews_customer_at_idx").on(t.customerId, t.createdAt)],
+);

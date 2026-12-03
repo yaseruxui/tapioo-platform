@@ -1,6 +1,7 @@
 import { handle } from "@hono/node-server/vercel";
 import { Hono } from "hono";
 import { aiFromEnv } from "../lib/ai.js";
+import { googleFromEnv } from "../lib/google.js";
 import { paymobFromEnv } from "../lib/paymob.js";
 import { createApp } from "../app.js";
 import { createDb } from "../db/client.js";
@@ -14,7 +15,7 @@ const app = createApp({
   appOrigin: process.env.APP_ORIGIN ?? "https://invalid.local",
   secureCookies: true,
   cronSecret: process.env.CRON_SECRET,
-  paymob: paymobFromEnv(process.env), ai: aiFromEnv(process.env),
+  paymob: paymobFromEnv(process.env), ai: aiFromEnv(process.env), google: googleFromEnv(process.env),
 });
 
 /** Printed stands use the short /t/<code> link; it is served by the API's /api/t/<code>. */
