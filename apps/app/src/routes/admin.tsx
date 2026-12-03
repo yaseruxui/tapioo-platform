@@ -11,7 +11,6 @@ import {
   Package,
   Plus,
   Search,
-  ShieldCheck,
   Truck,
   Wallet,
   type LucideIcon,
@@ -41,7 +40,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { sectionFromPath } from "@/components/AdminShell";
+import { useLocalePath } from "@/components/Shell";
 import { Textarea } from "@/components/ui/textarea";
 import {
   adminAuditQuery,
@@ -63,8 +63,6 @@ import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const TZ = "Africa/Cairo";
-const TABS = ["overview", "accounts", "orders", "stands", "audit"] as const;
-type Tab = (typeof TABS)[number];
 
 const ORDER_TONE: Record<OrderStatus, string> = {
   awaiting_payment: "bg-warning/10 text-warning",
@@ -868,7 +866,6 @@ function Audit() {
   return (
     <Card className="shadow-none">
       <CardContent className="space-y-4">
-        <p className="text-sm text-muted-foreground">{t("admin.auditHint")}</p>
         {isLoading || !data ? (
           <TableSkeleton />
         ) : data.entries.length === 0 ? (
@@ -906,42 +903,16 @@ function Audit() {
 
 export function AdminPage() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<Tab>(() => {
-    const v = new URLSearchParams(window.location.search).get("tab");
-    return (TABS as readonly string[]).includes(v ?? "") ? (v as Tab) : "overview";
-  });
-  const change = (v: string) => {
-    setTab(v as Tab);
-    const url = new URL(window.location.href);
-    url.searchParams.set("tab", v);
-    window.history.replaceState(window.history.state, "", url);
-  };
+  const { bare } = useLocalePath();
+  const section = sectionFromPath(bare);
   return (
     <Page>
-      <PageHeader
-        title={t("nav.admin")}
-        description={t("admin.subtitle")}
-        action={
-          <Badge variant="secondary" className="gap-1.5 bg-primary/10 text-primary">
-            <ShieldCheck className="size-3.5" />
-            {t("admin.teamOnly")}
-          </Badge>
-        }
-      />
-      <Tabs value={tab} onValueChange={change} className="min-w-0 gap-4">
-        <div className="scroll-strip -mx-4 px-4 md:mx-0 md:px-0">
-          <TabsList>
-            {TABS.map((k) => (
-              <TabsTrigger key={k} value={k}>{t(`admin.tabs.${k}`)}</TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-        <TabsContent value="overview"><Overview /></TabsContent>
-        <TabsContent value="accounts"><Accounts /></TabsContent>
-        <TabsContent value="orders"><Orders /></TabsContent>
-        <TabsContent value="stands"><Stands /></TabsContent>
-        <TabsContent value="audit"><Audit /></TabsContent>
-      </Tabs>
+      <PageHeader title={t(`admin.tabs.${section}`)} description={t(`admin.desc.${section}`)} />
+      {section === "overview" && <Overview />}
+      {section === "accounts" && <Accounts />}
+      {section === "orders" && <Orders />}
+      {section === "stands" && <Stands />}
+      {section === "audit" && <Audit />}
     </Page>
   );
 }

@@ -9,6 +9,7 @@ import {
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Shell } from "@/components/Shell";
+import { AdminShell } from "@/components/AdminShell";
 import { applyDocumentLang, langFromPath } from "@/i18n";
 import { meQuery } from "@/lib/auth";
 import { NAV, type NavItem } from "@/lib/nav";
@@ -158,22 +159,36 @@ function localeTree(prefix: "" | "/en") {
     }),
     component: SurveyEditorPage,
   });
-  // Platform admin panel. The API answers 404 to everyone else; this guard only keeps the page tidy.
-  const admin = createRoute({
-    getParentRoute: () => shell,
-    path: `${prefix}/admin`,
-    beforeLoad: ({ context }) => {
-      if (!context.me.user.isAdmin) throw redirect({ href: home });
+  // Platform admin area: its own layout, apart from the organisation dashboard.
+  // The API answers 404 to non-admins; this guard only keeps the page tidy.
+  const adminShell = createRoute({
+    getParentRoute: () => rootRoute,
+    id: `admin${prefix || "-ar"}`,
+    beforeLoad: async ({ context, location }) => {
+      const me = await context.queryClient.ensureQueryData(meQuery);
+      if (!me)
+        throw redirect({
+          href: `${prefix}/sign-in?redirect=${encodeURIComponent(location.href)}`,
+        });
+      if (!me.user.isAdmin) throw redirect({ href: home });
     },
-    component: AdminPage,
+    component: AdminShell,
   });
+  const adminPages = ["", "/accounts", "/orders", "/stands", "/audit"].map((p) =>
+    createRoute({
+      getParentRoute: () => adminShell,
+      path: `${prefix}/admin${p}`,
+      component: AdminPage,
+    }),
+  );
   return [
     index,
     signIn,
     register,
     forgot,
     reset,
-    shell.addChildren([...pages, editor, admin]),
+    shell.addChildren([...pages, editor]),
+    adminShell.addChildren(adminPages),
   ];
 }
 

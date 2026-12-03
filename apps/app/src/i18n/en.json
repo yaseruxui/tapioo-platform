@@ -1248,8 +1248,6 @@
     "again": "Request a new link"
   },
   "admin": {
-    "subtitle": "Manage organisations, store orders and stands across the platform.",
-    "teamOnly": "Tapioo team only",
     "tabs": {
       "overview": "Overview",
       "accounts": "Accounts",
@@ -1352,6 +1350,15 @@
     },
     "pageOf": "Page {{page}} of {{pages}}",
     "prev": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "badge": "Admin",
+    "backToDashboard": "Organisation dashboard",
+    "desc": {
+      "overview": "The whole platform's numbers in one place.",
+      "accounts": "Every registered organisation, with suspend and reactivate.",
+      "orders": "Store orders and getting them shipped.",
+      "stands": "Stand codes across the platform.",
+      "audit": "Every change the Tapioo team makes here."
+    }
   }
 }
