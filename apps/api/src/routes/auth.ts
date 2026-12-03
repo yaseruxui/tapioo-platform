@@ -1,3 +1,4 @@
+import { isPlatformAdmin } from "../lib/admin.js";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { createHash, randomBytes } from "node:crypto";
 import { Hono } from "hono";
@@ -77,6 +78,7 @@ export function toMe(s: SessionInfo) {
       status: s.user.status,
       locale: s.user.locale,
       emailVerified: s.user.emailVerifiedAt !== null,
+      isAdmin: isPlatformAdmin(s.user.email),
     },
     customer: {
       id: s.customer.id,
@@ -296,6 +298,15 @@ export function authRoutes(
             "permission_error",
             "account_disabled",
             "هذا الحساب موقوف، تواصل مع مدير المنشأة",
+          );
+        }
+
+        if (row.customer.suspendedAt) {
+          throw new HttpError(
+            403,
+            "permission_error",
+            "account_suspended",
+            "حساب المنشأة موقوف، تواصل مع دعم تابيو",
           );
         }
 

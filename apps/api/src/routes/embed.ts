@@ -89,7 +89,7 @@ export const embedRoutes = new Hono<AppEnv>()
       .leftJoin(brandThemes, eq(brandThemes.customerId, customers.id))
       .where(eq(embedWidgets.token, token))
       .limit(1);
-    if (!row || !row.w.active || row.survey.status === "DRAFT") throw notFound("الودجت");
+    if (!row || !row.w.active || row.survey.status === "DRAFT" || row.customer.suspendedAt) throw notFound("الودجت");
     const settings = settingsOf(row.w);
     const scored = and(eq(results.surveyId, row.survey.id), isNotNull(results.score));
     const [[summary], rows] = await Promise.all([

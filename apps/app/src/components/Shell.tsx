@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Bell, ChevronsUpDown, HelpCircle, Languages, LogOut, Palette, Settings } from "lucide-react";
+import { Bell, ChevronsUpDown, HelpCircle, Languages, LogOut, Palette, Settings, ShieldCheck } from "lucide-react";
 import { Direction } from "radix-ui";
 import { useTranslation } from "react-i18next";
 import { Logo } from "@/components/Logo";
@@ -103,6 +103,26 @@ function AppSidebar({ side }: { side: "left" | "right" }) {
             </SidebarMenu>
           </SidebarGroup>
         ))}
+        {me?.user.isAdmin && (
+          <SidebarGroup>
+            <SidebarGroupLabel className="text-sidebar-foreground/50">{t("groups.platform")}</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={bare.startsWith("/admin")}
+                  tooltip={t("nav.admin")}
+                  className="h-10 data-[active=true]:bg-sidebar-primary data-[active=true]:text-white data-[active=true]:shadow-[0_6px_20px_-8px_var(--sidebar-primary)]"
+                >
+                  <Link to={to("/admin")} onClick={() => setOpenMobile(false)}>
+                    <ShieldCheck />
+                    <span>{t("nav.admin")}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
       </SidebarContent>
       <SidebarFooter className="border-t border-sidebar-border">
         <SidebarMenu>
@@ -176,7 +196,7 @@ function AppSidebar({ side }: { side: "left" | "right" }) {
 function Topbar() {
   const { t } = useTranslation();
   const { bare, to, switchTo } = useLocalePath();
-  const current = NAV.find((n) => bare.startsWith(n.path));
+  const current: { key: string } | undefined = bare.startsWith("/admin") ? { key: "admin" } : NAV.find((n) => bare.startsWith(n.path));
   const { data: unread } = useQuery(unreadCountQuery);
 
   return (

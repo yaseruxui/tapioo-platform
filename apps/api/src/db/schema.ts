@@ -31,6 +31,9 @@ export const customers = pgTable("customers", {
   limits: jsonb("limits").$type<Record<string, number>>().notNull().default({}),
   policyVersionAccepted: text("policy_version_accepted"),
   policyAcceptedAt: timestamp("policy_accepted_at", { withTimezone: true }),
+  /** Set by a platform admin. A suspended account can't sign in and its public links stop working. */
+  suspendedAt: timestamp("suspended_at", { withTimezone: true }),
+  suspendReason: text("suspend_reason"),
   ...timestamps,
 });
 
@@ -495,4 +498,21 @@ export const passwordResets = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("password_resets_token_idx").on(t.tokenHash), index("password_resets_user_idx").on(t.userId)],
+);
+
+/** Every change a platform admin makes, kept apart from each organisation's own activity log. */
+export const adminAudit = pgTable(
+  "admin_audit",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    adminUserId: uuid("admin_user_id").references(() => users.id, { onDelete: "set null" }),
+    adminEmail: text("admin_email").notNull(),
+    action: text("action").notNull(),
+    targetType: text("target_type").notNull(),
+    targetId: text("target_id"),
+    details: jsonb("details").$type<Record<string, unknown>>().notNull().default({}),
+    ip: text("ip"),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("admin_audit_at_idx").on(t.at)],
 );

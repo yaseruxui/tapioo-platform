@@ -40,7 +40,7 @@ export async function loadSession(db: Db, c: Context) {
     .where(and(eq(sessions.id, hashToken(token)), gt(sessions.expiresAt, new Date())))
     .limit(1);
   const row = rows[0];
-  if (!row || row.user.status === "disabled") return null;
+  if (!row || row.user.status === "disabled" || row.customer.suspendedAt) return null;
   return row;
 }
 

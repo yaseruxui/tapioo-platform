@@ -4,7 +4,7 @@ import { Hono, type Context } from "hono";
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import type { Db } from "../db/client.js";
-import { posInvoices, posKeys, shareLinks, surveys } from "../db/schema.js";
+import { customers, posInvoices, posKeys, shareLinks, surveys } from "../db/schema.js";
 import { logActivity } from "../lib/activity.js";
 import type { AppEnv } from "../lib/env.js";
 import { forbidden, HttpError, notFound } from "../lib/errors.js";
@@ -52,11 +52,13 @@ export const posRoutes = new Hono<AppEnv>()
       c.req.header("authorization") ?? "",
     );
     if (!m) throw unauthorized();
-    const [key] = await db
-      .select()
+    const [found] = await db
+      .select({ key: posKeys, suspendedAt: customers.suspendedAt })
       .from(posKeys)
+      .innerJoin(customers, eq(customers.id, posKeys.customerId))
       .where(eq(posKeys.hash, hashKey(m[1]!)));
-    if (!key) throw unauthorized();
+    if (!found || found.suspendedAt) throw unauthorized();
+    const key = found.key;
     const body = posInvoiceBodySchema.parse(
       await c.req.json().catch(() => ({})),
     );

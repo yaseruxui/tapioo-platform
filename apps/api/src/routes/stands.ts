@@ -4,7 +4,7 @@ import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { z } from "zod";
 import type { Db } from "../db/client.js";
-import { shareLinks, standClicks, stands, surveys, users } from "../db/schema.js";
+import { customers, shareLinks, standClicks, stands, surveys, users } from "../db/schema.js";
 import { actorOf, allowedIds, requirePermission, visibleIds } from "../lib/access.js";
 import { logActivity } from "../lib/activity.js";
 import type { AppEnv } from "../lib/env.js";
@@ -16,7 +16,7 @@ const uuid = z.uuid();
 const DAY = 86_400_000;
 
 /** 7 characters without look-alikes: short enough to type, ~10^10 combinations. */
-function newCode() {
+export function newCode() {
   const abc = "abcdefghjkmnpqrstuvwxyz23456789";
   return Array.from({ length: 7 }, () => abc[randomInt(abc.length)]).join("");
 }
@@ -224,8 +224,13 @@ export const standRedirect = (db: Db) =>
   new Hono().get("/t/:code", async (c) => {
     const code = c.req.param("code").toLowerCase();
     if (!/^[a-z0-9]{4,16}$/.test(code)) return c.redirect("/stand-off", 302);
-    const [st] = await db.select().from(stands).where(eq(stands.code, code));
-    if (!st || !st.active) return c.redirect("/stand-off", 302);
+    const [found] = await db
+      .select({ st: stands, suspendedAt: customers.suspendedAt })
+      .from(stands)
+      .innerJoin(customers, eq(customers.id, stands.customerId))
+      .where(eq(stands.code, code));
+    const st = found?.st;
+    if (!st || !st.active || found.suspendedAt) return c.redirect("/stand-off", 302);
     const channel = toChannel(c.req.query("c"));
     if (!BOT.test(c.req.header("user-agent") ?? "")) await db.insert(standClicks).values({ standId: st.id, channel });
     if (st.destinationType === "url" && st.destinationUrl) return c.redirect(st.destinationUrl, 302);

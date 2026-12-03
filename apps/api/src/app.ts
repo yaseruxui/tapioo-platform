@@ -27,6 +27,8 @@ import { resultRoutes } from "./routes/results.js";
 import { surveyRoutes } from "./routes/surveys.js";
 import { meta } from "./routes/meta.js";
 import { scoring } from "./routes/scoring.js";
+import { adminRoutes } from "./routes/admin.js";
+import { configureAdmins } from "./lib/admin.js";
 
 export interface AppOptions {
   db: Db;
@@ -47,6 +49,8 @@ export interface AppOptions {
   google?: GoogleConfig;
   /** Outgoing email; alerts stay in-app and password reset is off without it. */
   mailer?: Mailer;
+  /** Emails of the Tapioo team who can open the admin panel. */
+  admins?: string[];
 }
 
 const UNSAFE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -62,6 +66,7 @@ function safeHost(origin: string): string | null {
 export function createApp(opts: AppOptions) {
   const appOrigin = opts.appOrigin ?? "http://localhost:5173";
   configureEmail({ mailer: opts.mailer, appOrigin });
+  configureAdmins(opts.admins);
   const app = new Hono<AppEnv>().basePath("/api");
 
   app.use("*", secureHeaders());
@@ -102,6 +107,7 @@ export function createApp(opts: AppOptions) {
   app.route("/", aiRoutes);
   app.route("/", googleRoutes(opts.google));
   app.route("/", posRoutes);
+  app.route("/", adminRoutes);
   app.route("/", standRedirect(opts.db));
   app.route("/", storeRoutes(opts.paymob, opts.paymobFetch));
   app.route("/", cronRoutes(opts.cronSecret, opts.google, opts.ai));

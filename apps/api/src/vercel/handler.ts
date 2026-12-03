@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { aiFromEnv } from "../lib/ai.js";
 import { googleFromEnv } from "../lib/google.js";
 import { mailerFromEnv } from "../lib/email.js";
+import { adminsFromEnv } from "../lib/admin.js";
 import { paymobFromEnv } from "../lib/paymob.js";
 import { createApp } from "../app.js";
 import { createDb } from "../db/client.js";
@@ -16,7 +17,7 @@ const app = createApp({
   appOrigin: process.env.APP_ORIGIN ?? "https://invalid.local",
   secureCookies: true,
   cronSecret: process.env.CRON_SECRET,
-  paymob: paymobFromEnv(process.env), ai: aiFromEnv(process.env), google: googleFromEnv(process.env), mailer: mailerFromEnv(process.env),
+  paymob: paymobFromEnv(process.env), ai: aiFromEnv(process.env), google: googleFromEnv(process.env), mailer: mailerFromEnv(process.env), admins: adminsFromEnv(process.env.PLATFORM_ADMINS),
 });
 
 /** Printed stands use the short /t/<code> link; it is served by the API's /api/t/<code>. */

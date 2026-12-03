@@ -47,7 +47,7 @@ async function resolve(db: Db, code: string) {
     .leftJoin(brandThemes, eq(brandThemes.customerId, customers.id))
     .where(eq(shareLinks.code, code))
     .limit(1);
-  if (!row) throw notFound("الاستبيان");
+  if (!row || row.customer.suspendedAt) throw notFound("الاستبيان");
   return row;
 }
 

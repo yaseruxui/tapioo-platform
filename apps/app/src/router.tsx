@@ -25,6 +25,7 @@ import { ComplaintsPage } from "@/routes/complaints";
 import { NotificationsPage } from "@/routes/notifications";
 import { GoogleReviewsPage } from "@/routes/google-reviews";
 import { PosPage } from "@/routes/pos";
+import { AdminPage } from "@/routes/admin";
 import { PlaceholderPage } from "@/routes/pages";
 import { PublicSurveyPage, StandOffPage } from "@/routes/public-survey";
 import { EmbedWidgetPage } from "@/routes/embed-widget";
@@ -157,13 +158,22 @@ function localeTree(prefix: "" | "/en") {
     }),
     component: SurveyEditorPage,
   });
+  // Platform admin panel. The API answers 404 to everyone else; this guard only keeps the page tidy.
+  const admin = createRoute({
+    getParentRoute: () => shell,
+    path: `${prefix}/admin`,
+    beforeLoad: ({ context }) => {
+      if (!context.me.user.isAdmin) throw redirect({ href: home });
+    },
+    component: AdminPage,
+  });
   return [
     index,
     signIn,
     register,
     forgot,
     reset,
-    shell.addChildren([...pages, editor]),
+    shell.addChildren([...pages, editor, admin]),
   ];
 }
 
