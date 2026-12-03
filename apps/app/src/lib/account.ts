@@ -39,6 +39,7 @@ export interface BrandTheme {
   fontAr: string;
   fontEn: string;
   colors: BrandColors;
+  logo: string | null;
   updatedAt: string | null;
 }
 
@@ -100,6 +101,64 @@ export function useSaveBrand() {
     mutationFn: (body: Omit<BrandTheme, "updatedAt">) => api<BrandTheme>("/brand-theme", { method: "PUT", body }),
     onSuccess: (b) => {
       qc.setQueryData(brandQuery.queryKey, b);
+      void qc.invalidateQueries({ queryKey: ["activity"] });
+    },
+  });
+}
+
+// ---------- employees (owner only) ----------
+
+export type GrantResourceType = "survey" | "complaintSurvey" | "stand" | "alert";
+export interface MemberGrant {
+  resourceType: GrantResourceType;
+  /** null = every resource of this type, including future ones. */
+  resourceId: string | null;
+  permissions: string[];
+}
+
+export const memberGrantsQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["members", id, "grants"],
+    queryFn: () => api<{ grants: MemberGrant[] }>(`/organization/members/${id}/grants`).then((r) => r.grants),
+    staleTime: 0,
+  });
+
+export function useAddMember() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { name: string; email: string; phone?: string }) =>
+      api<{ member: Member; tempPassword: string }>("/organization/members", { body }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["members"] });
+      void qc.invalidateQueries({ queryKey: ["activity"] });
+    },
+  });
+}
+
+export function useSetMemberStatus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: "active" | "disabled" }) =>
+      api<{ status: string }>(`/organization/members/${id}`, { method: "PATCH", body: { status } }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["members"] }),
+  });
+}
+
+export function useRemoveMember() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api<void>(`/organization/members/${id}`, { method: "DELETE" }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["members"] }),
+  });
+}
+
+export function useSaveGrants() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, grants }: { id: string; grants: MemberGrant[] }) =>
+      api<{ ok: true }>(`/organization/members/${id}/grants`, { method: "PUT", body: { grants } }),
+    onSuccess: (_, v) => {
+      qc.setQueryData(memberGrantsQuery(v.id).queryKey, v.grants);
       void qc.invalidateQueries({ queryKey: ["activity"] });
     },
   });

@@ -36,6 +36,104 @@
       "when": 1796235376561,
       "tag": "0004_egypt_country",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796237035127,
+      "tag": "0005_surveys",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796237997325,
+      "tag": "0006_results_customer_idx",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796244250074,
+      "tag": "0007_complaints_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796245192470,
+      "tag": "0008_smart_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796245681397,
+      "tag": "0009_stands",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796246150054,
+      "tag": "0010_orders",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796246651744,
+      "tag": "0011_embed_widgets",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796276073609,
+      "tag": "0012_ai_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796276578838,
+      "tag": "0013_google_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796277250978,
+      "tag": "0014_pos",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796277654403,
+      "tag": "0015_password_resets",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796282004027,
+      "tag": "0016_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796288755212,
+      "tag": "0017_store_products",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796288848627,
+      "tag": "0018_platform_settings",
+      "breakpoints": true
     }
   ]
 }

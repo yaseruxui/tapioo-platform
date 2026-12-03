@@ -1,3 +1,4 @@
+import type { Ai } from "./ai.js";
 import type { Db } from "../db/client.js";
 import type { SessionInfo } from "../auth/session.js";
 
@@ -7,5 +8,7 @@ export type AppEnv = {
     db: Db;
     session: SessionInfo | null;
     secureCookies: boolean;
+    /** Undefined until ANTHROPIC_API_KEY is set. */
+    ai: Ai | undefined;
   };
 };

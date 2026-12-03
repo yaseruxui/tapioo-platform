@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Bell, ChevronsUpDown, HelpCircle, Languages, LogOut, Palette, Settings } from "lucide-react";
+import { Bell, ChevronsUpDown, HelpCircle, Info, Languages, LogOut, Palette, Settings, ShieldCheck, TriangleAlert } from "lucide-react";
 import { Direction } from "radix-ui";
 import { useTranslation } from "react-i18next";
 import { Logo } from "@/components/Logo";
@@ -41,7 +41,10 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { langFromPath } from "@/i18n";
 import { meQuery, useSignOut } from "@/lib/auth";
+import { unreadCountQuery } from "@/lib/complaints";
 import { NAV, NAV_GROUPS } from "@/lib/nav";
+import { publicSettingsQuery, supportHref } from "@/lib/platform";
+import { cn } from "@/lib/utils";
 
 /** Prefix a dashboard path with /en when the UI is in English. */
 export function useLocalePath() {
@@ -129,6 +132,14 @@ function AppSidebar({ side }: { side: "left" | "right" }) {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
+                  {me?.user.isAdmin && (
+                    <DropdownMenuItem asChild>
+                      <Link to={to("/admin")}>
+                        <ShieldCheck />
+                        {t("nav.admin")}
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem asChild>
                     <Link to={to("/account-settings")}>
                       <Settings />
@@ -147,10 +158,7 @@ function AppSidebar({ side }: { side: "left" | "right" }) {
                       {t("header.language")}
                     </a>
                   </DropdownMenuItem>
-                  <DropdownMenuItem disabled>
-                    <HelpCircle />
-                    {t("user.help")}
-                  </DropdownMenuItem>
+                  <HelpItem />
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
@@ -176,6 +184,7 @@ function Topbar() {
   const { t } = useTranslation();
   const { bare, to, switchTo } = useLocalePath();
   const current = NAV.find((n) => bare.startsWith(n.path));
+  const { data: unread } = useQuery(unreadCountQuery);
 
   return (
     <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur md:px-6">
@@ -208,8 +217,13 @@ function Topbar() {
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" size="icon" asChild aria-label={t("header.notifications")}>
-              <Link to={to("/notifications")}>
+              <Link to={to("/notifications")} className="relative">
                 <Bell />
+                {!!unread?.count && (
+                  <span className="absolute -end-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] leading-4 font-bold text-white tabular-nums">
+                    {unread.count > 99 ? "99+" : unread.count}
+                  </span>
+                )}
               </Link>
             </Button>
           </TooltipTrigger>
@@ -217,6 +231,48 @@ function Topbar() {
         </Tooltip>
       </div>
     </header>
+  );
+}
+
+/** Opens the support WhatsApp or email the Tapioo team set in the admin panel. */
+function HelpItem() {
+  const { t } = useTranslation();
+  const { data } = useQuery(publicSettingsQuery);
+  const href = supportHref(data?.support);
+  if (!href)
+    return (
+      <DropdownMenuItem disabled>
+        <HelpCircle />
+        {t("user.help")}
+      </DropdownMenuItem>
+    );
+  return (
+    <DropdownMenuItem asChild>
+      <a href={href} target="_blank" rel="noreferrer">
+        <HelpCircle />
+        {t("user.help")}
+      </a>
+    </DropdownMenuItem>
+  );
+}
+
+/** A notice from the Tapioo team to everyone on the platform. */
+function PlatformBanner() {
+  const { data } = useQuery(publicSettingsQuery);
+  const b = data?.banner;
+  if (!b) return null;
+  const Icon = b.tone === "warning" ? TriangleAlert : Info;
+  return (
+    <div
+      role="status"
+      className={cn(
+        "flex items-center gap-2 border-b px-4 py-2 text-sm md:px-6",
+        b.tone === "warning" ? "bg-warning/10 text-foreground" : "bg-primary/5 text-foreground",
+      )}
+    >
+      <Icon className={cn("size-4 shrink-0", b.tone === "warning" ? "text-warning" : "text-primary")} />
+      <span>{b.text}</span>
+    </div>
   );
 }
 
@@ -229,6 +285,7 @@ export function Shell() {
         <AppSidebar side={lang === "ar" ? "right" : "left"} />
         <SidebarInset className="min-w-0">
           <Topbar />
+          <PlatformBanner />
           <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
             <Outlet />
           </main>

@@ -103,6 +103,21 @@ describe("account", () => {
     expect((await ok.json()).colors.primary).toBe("#ff0000");
   });
 
+  it("stores a raster logo, keeps it when omitted, and refuses SVG", async () => {
+    const theme = await (await call("GET", "/brand-theme")).json();
+    expect(theme.logo).toBeNull();
+    const png = "data:image/png;base64,iVBORw0KGgo=";
+    const set = await call("PUT", "/brand-theme", { ...theme, logo: png });
+    expect((await set.json()).logo).toBe(png);
+    const { logo: _l, ...rest } = theme;
+    const kept = await call("PUT", "/brand-theme", { ...rest, fontAr: "Cairo" });
+    expect((await kept.json()).logo).toBe(png);
+    const svg = await call("PUT", "/brand-theme", { ...theme, logo: "data:image/svg+xml;base64,PHN2Zz4=" });
+    expect(svg.status).toBe(422);
+    const cleared = await call("PUT", "/brand-theme", { ...theme, logo: null });
+    expect((await cleared.json()).logo).toBeNull();
+  });
+
   it("lists the activity log newest first", async () => {
     await call("PATCH", "/account/profile", { name: "اسم جديد" });
     const { entries } = await (await call("GET", "/organization/activity")).json();

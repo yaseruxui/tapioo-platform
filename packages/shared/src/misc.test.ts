@@ -54,3 +54,21 @@ describe("permissions", () => {
     expect(can(emp, "stand.view", { type: "stand", id: "new-stand" })).toBe(true);
   });
 });
+
+import { canMoveComplaint, complaintMovePermission, opensComplaint } from "./complaints.js";
+describe("complaints", () => {
+  it("allows only board moves and picks the right permission", () => {
+    expect(canMoveComplaint("closed", "resolved")).toBe(false);
+    expect(canMoveComplaint("closed", "open")).toBe(true);
+    expect(complaintMovePermission("closed", "open")).toBe("complaint.reopen");
+    expect(complaintMovePermission("open", "closed")).toBe("complaint.close");
+    expect(complaintMovePermission("open", "pending")).toBe("complaint.status.update");
+  });
+  it("opens automatically at or below the threshold", () => {
+    expect(opensComplaint(2, 2)).toBe(true);
+    expect(opensComplaint(0.4, 2)).toBe(true);
+    expect(opensComplaint(2.1, 2)).toBe(false);
+    expect(opensComplaint(null, 2)).toBe(false);
+    expect(opensComplaint(1, null)).toBe(false);
+  });
+});

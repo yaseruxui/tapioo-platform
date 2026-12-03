@@ -11,6 +11,8 @@ export interface Me {
     status: string;
     locale: "ar" | "en";
     emailVerified: boolean;
+    /** Tapioo team member who can open the admin panel. */
+    isAdmin?: boolean;
   };
   customer: {
     id: string;
