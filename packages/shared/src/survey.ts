@@ -76,6 +76,56 @@ export const sectionSchema = z.object({
 });
 export type Section = z.infer<typeof sectionSchema>;
 
+/**
+ * Middle page (spec §4.5, Mojarib's "الصفحة الوسطى"): what a customer sees right after
+ * scanning a stand, before the questions. A short welcome and buttons: Google review,
+ * the survey itself, WhatsApp and custom links. Every visible button shows to every
+ * customer with the same weight, and default labels are neutral: telling happy
+ * customers to go to Google and unhappy ones to the survey is review gating, which
+ * Google forbids (Mojarib bug #3).
+ */
+export const MIDDLE_BUTTON_KINDS = ["google", "survey", "whatsapp", "custom"] as const;
+export type MiddleButtonKind = (typeof MIDDLE_BUTTON_KINDS)[number];
+
+export const middleButtonSchema = z.object({
+  id,
+  kind: z.enum(MIDDLE_BUTTON_KINDS),
+  visible: z.boolean().default(true),
+  label: localText(80),
+  /** custom: an https link. whatsapp: the phone number in international form. google: uses google.reviewUrl. */
+  url: z.string().max(500).default(""),
+});
+export type MiddleButton = z.infer<typeof middleButtonSchema>;
+
+export const middlePageSchema = z.object({
+  enabled: z.boolean().default(false),
+  text: localText(1000),
+  buttons: z.array(middleButtonSchema).max(8),
+});
+export type MiddlePage = z.infer<typeof middlePageSchema>;
+
+/** Default middle page: Google and the survey shown, WhatsApp hidden, all with neutral labels. */
+export function defaultMiddlePage(enabled = false): MiddlePage {
+  return {
+    enabled,
+    text: { ar: "شكرًا لزيارتك! يهمنا أن نسمع رأيك.", en: "Thanks for visiting! We'd love to hear from you." },
+    buttons: [
+      { id: "google", kind: "google", visible: true, label: { ar: "قيّم تجربتك على جوجل", en: "Rate your experience on Google" }, url: "" },
+      { id: "survey", kind: "survey", visible: true, label: { ar: "شاركنا رأيك وملاحظاتك", en: "Share your feedback with us" }, url: "" },
+      { id: "whatsapp", kind: "whatsapp", visible: false, label: { ar: "تواصل معنا على واتساب", en: "Chat with us on WhatsApp" }, url: "" },
+    ],
+  };
+}
+
+/** The survey's middle page, or the default for surveys saved before it existed. */
+export const middlePageOf = (c: { pages: { middle?: MiddlePage } }): MiddlePage => c.pages.middle ?? defaultMiddlePage();
+
+/** WhatsApp chat link for a phone number typed with or without +, spaces or dashes. Null when it isn't a number. */
+export function whatsappLink(phone: string) {
+  const digits = phone.replace(/[\s()+-]/g, "");
+  return /^\d{8,15}$/.test(digits) ? `https://wa.me/${digits}` : null;
+}
+
 export const surveyContentSchema = z.object({
   title: localText(150),
   language: z.enum(SURVEY_LANGUAGES).default("ar"),
@@ -83,6 +133,7 @@ export const surveyContentSchema = z.object({
   pages: z
     .object({
       instruction: z.object({ enabled: z.boolean().default(false), text: localText(1000) }),
+      middle: middlePageSchema.default(() => defaultMiddlePage()),
       thankYou: z.object({
         title: localText(120),
         message: localText(500),
@@ -181,13 +232,14 @@ export function surveyTemplate(type: SurveyType, name: string): SurveyContent {
   const common = {
     title: t(name, ""),
     language: "ar" as const,
-    pages: { instruction: { enabled: false, text: t("", "") }, thankYou },
+    pages: { instruction: { enabled: false, text: t("", "") }, middle: defaultMiddlePage(), thankYou },
     google: { reviewUrl: "" },
     settings: { progressBar: true, allowBack: true, complaintThreshold: null },
   };
   if (type === "GMB_STANDARD") {
     return {
       ...common,
+      pages: { ...common.pages, middle: defaultMiddlePage(true) },
       sections: [
         {
           id: newId("s"),
@@ -249,6 +301,19 @@ export function validateForLaunch(c: SurveyContent): ValidationIssue[] {
       issues.push({ path: `sections.${si}.next`, message: `اختر القسم الذي يأتي بعد القسم ${si + 1}` });
     }
   });
+  const mid = middlePageOf(c);
+  if (mid.enabled) {
+    const shown = mid.buttons.filter((b) => b.visible);
+    if (!shown.length) issues.push({ path: "pages.middle.buttons", message: "أظهر زرًا واحدًا على الأقل في الصفحة الوسطى" });
+    mid.buttons.forEach((b, i) => {
+      if (!b.visible) return;
+      const where = `pages.middle.buttons.${i}`;
+      if (missing(b.label)) issues.push({ path: `${where}.label`, message: "اكتب نص كل زر ظاهر في الصفحة الوسطى" });
+      if (b.kind === "google" && !c.google.reviewUrl) issues.push({ path: "google.reviewUrl", message: "زر جوجل في الصفحة الوسطى يحتاج رابط التقييم على جوجل في الإعدادات" });
+      if (b.kind === "whatsapp" && !whatsappLink(b.url)) issues.push({ path: `${where}.url`, message: "اكتب رقم واتساب صحيحًا مع مفتاح الدولة، مثل 201001234567" });
+      if (b.kind === "custom" && !/^https:\/\/\S+\.\S+/.test(b.url)) issues.push({ path: `${where}.url`, message: "رابط الزر المخصص يجب أن يبدأ بـ https://" });
+    });
+  }
   if (missing(c.pages.thankYou.title)) issues.push({ path: "pages.thankYou.title", message: "اكتب عنوان صفحة الشكر" });
   if (c.google.reviewUrl && !/^https:\/\//.test(c.google.reviewUrl)) {
     issues.push({ path: "google.reviewUrl", message: "رابط جوجل يجب أن يبدأ بـ https://" });

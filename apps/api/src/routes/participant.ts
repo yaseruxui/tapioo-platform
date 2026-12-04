@@ -1,5 +1,6 @@
 import {
   checkSubmission,
+  middlePageOf,
   opensComplaint,
   saleRefSchema,
   scoreResponse,
@@ -105,7 +106,8 @@ export function participantRoutes(limiter = new RateLimiter(20, 10 * 60_000)) {
                 }),
               ),
             })),
-            pages: content.pages,
+            // Surveys saved before the middle page existed get the default (off).
+            pages: { ...content.pages, middle: middlePageOf(content) },
             google: content.google,
             settings: {
               progressBar: content.settings.progressBar,

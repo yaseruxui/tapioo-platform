@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import type { QuestionType, Section, SurveyContent, SurveyQuestion } from "@tapioo/shared";
-import { newId, newQuestion, validateForLaunch } from "@tapioo/shared";
+import { middlePageOf, newId, newQuestion, validateForLaunch, type MiddleButton } from "@tapioo/shared";
 import {
   AlertTriangle,
+  ArrowDown,
   ArrowLeft,
+  ArrowUp,
   ArrowRight,
   CheckCircle2,
   Eye,
@@ -720,6 +722,7 @@ function PagesTab({
           </CardContent>
         )}
       </Card>
+      <MiddlePageCard content={c} setContent={setContent} readOnly={readOnly} invalidPaths={invalidPaths} />
       <Card className="shadow-none">
         <CardHeader>
           <CardTitle className="text-base">{t("editor.thankYou")}</CardTitle>
@@ -747,5 +750,109 @@ function PagesTab({
         </CardContent>
       </Card>
     </fieldset>
+  );
+}
+
+/** Middle page (Mojarib's "الصفحة الوسطى"): welcome text and buttons shown after a scan, before the questions. */
+function MiddlePageCard({
+  content: c,
+  setContent,
+  readOnly,
+  invalidPaths,
+}: {
+  content: SurveyContent;
+  setContent: (fn: (c: SurveyContent) => SurveyContent) => void;
+  readOnly: boolean;
+  invalidPaths: Set<string>;
+}) {
+  const { t } = useTranslation();
+  const langs = langsOf(c);
+  const mid = middlePageOf(c);
+  const setMid = (patch: Partial<typeof mid>) => setContent((cc) => ({ ...cc, pages: { ...cc.pages, middle: { ...middlePageOf(cc), ...patch } } }));
+  const setButton = (i: number, patch: Partial<MiddleButton>) => setMid({ buttons: mid.buttons.map((b, j) => (j === i ? { ...b, ...patch } : b)) });
+  const move = (i: number, by: number) => {
+    const next = [...mid.buttons];
+    const [b] = next.splice(i, 1);
+    next.splice(i + by, 0, b!);
+    setMid({ buttons: next });
+  };
+  return (
+    <Card className="shadow-none">
+      <CardHeader>
+        <div className="flex items-center justify-between gap-3">
+          <div className="space-y-1">
+            <CardTitle className="text-base">{t("editor.middle.title")}</CardTitle>
+            <CardDescription>{t("editor.middle.hint")}</CardDescription>
+          </div>
+          <Switch checked={mid.enabled} aria-label={t("editor.middle.title")} disabled={readOnly} onCheckedChange={(enabled) => setMid({ enabled })} />
+        </div>
+      </CardHeader>
+      {mid.enabled && (
+        <CardContent className="space-y-4">
+          <div className="space-y-1.5">
+            <Label>{t("editor.middle.text")}</Label>
+            <LocalInput multiline value={mid.text} langs={langs} maxLength={1000} onChange={(text) => setMid({ text })} />
+          </div>
+          <div className="space-y-2">
+            <Label>{t("editor.middle.buttons")}</Label>
+            {invalidPaths.has("pages.middle.buttons") && <p className="text-xs text-destructive">{t("editor.middle.oneVisible")}</p>}
+            {mid.buttons.map((b, i) => {
+              const where = `pages.middle.buttons.${i}`;
+              return (
+                <div key={b.id} className={cn("space-y-3 rounded-lg border p-3", !b.visible && "bg-muted/40")}>
+                  <div className="flex items-center gap-2">
+                    <Switch checked={b.visible} aria-label={t("editor.middle.visible")} disabled={readOnly} onCheckedChange={(visible) => setButton(i, { visible })} />
+                    <span className="flex-1 text-sm font-medium">{t(`editor.middle.kinds.${b.kind}`)}</span>
+                    <Button type="button" variant="ghost" size="icon" className="size-8" disabled={readOnly || i === 0} aria-label={t("editor.middle.up")} onClick={() => move(i, -1)}>
+                      <ArrowUp />
+                    </Button>
+                    <Button type="button" variant="ghost" size="icon" className="size-8" disabled={readOnly || i === mid.buttons.length - 1} aria-label={t("editor.middle.down")} onClick={() => move(i, 1)}>
+                      <ArrowDown />
+                    </Button>
+                    {b.kind === "custom" && (
+                      <Button type="button" variant="ghost" size="icon" className="size-8 text-destructive" disabled={readOnly} aria-label={t("editor.middle.remove")} onClick={() => setMid({ buttons: mid.buttons.filter((_, j) => j !== i) })}>
+                        <Trash2 />
+                      </Button>
+                    )}
+                  </div>
+                  {b.visible && (
+                    <>
+                      <LocalInput value={b.label} langs={langs} maxLength={80} invalid={invalidPaths.has(`${where}.label`)} onChange={(label) => setButton(i, { label })} />
+                      {b.kind === "google" && (
+                        <p className={cn("text-xs", c.google.reviewUrl ? "text-muted-foreground" : "text-warning")}>{c.google.reviewUrl ? t("editor.middle.googleUses") : t("editor.middle.googleMissing")}</p>
+                      )}
+                      {b.kind === "survey" && <p className="text-xs text-muted-foreground">{t("editor.middle.surveyHint")}</p>}
+                      {(b.kind === "whatsapp" || b.kind === "custom") && (
+                        <Input
+                          dir="ltr"
+                          type={b.kind === "custom" ? "url" : "tel"}
+                          placeholder={b.kind === "custom" ? "https://" : t("editor.middle.phonePlaceholder")}
+                          value={b.url}
+                          aria-invalid={invalidPaths.has(`${where}.url`) || undefined}
+                          onChange={(e) => setButton(i, { url: e.target.value.trim() })}
+                          className="h-10"
+                        />
+                      )}
+                    </>
+                  )}
+                </div>
+              );
+            })}
+            {mid.buttons.length < 8 && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={readOnly}
+                onClick={() => setMid({ buttons: [...mid.buttons, { id: newId("b"), kind: "custom", visible: true, label: { ar: "", en: "" }, url: "" }] })}
+              >
+                <Plus />
+                {t("editor.middle.addButton")}
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      )}
+    </Card>
   );
 }
