@@ -1,5 +1,5 @@
-import type { LocalText, SurveyContent, SurveyQuestion } from "@tapioo/shared";
-import { Angry, Check, ChevronLeft, ChevronRight, Frown, Heart, Laugh, Loader2, Meh, Smile, Star } from "lucide-react";
+import { middlePageOf, whatsappLink, type LocalText, type SurveyContent, type SurveyQuestion } from "@tapioo/shared";
+import { Angry, Check, ExternalLink, MessageCircle, ClipboardList, ChevronLeft, ChevronRight, Frown, Heart, Laugh, Loader2, Meh, Smile, Star } from "lucide-react";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 
 /** What the respondent page receives: the survey without weights or option scores. */
@@ -260,7 +260,10 @@ export function SurveyRunner({
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [middleDone, setMiddleDone] = useState(false);
   const path = useMemo(() => questionPath(survey), [survey]);
+  const middle = middlePageOf(survey);
+  const middleButtons = middle.enabled ? middle.buttons.filter((b) => b.visible) : [];
 
   useEffect(() => {
     setStage("intro");
@@ -268,6 +271,7 @@ export function SurveyRunner({
     setAnswers({});
     setConsent(false);
     setError(null);
+    setMiddleDone(false);
     setLang(fixed ?? initialLang ?? null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetKey, survey.language]);
@@ -347,6 +351,45 @@ export function SurveyRunner({
         <button type="button" onClick={() => setStage("questions")} className={primaryBtn} style={{ background: "var(--s-primary)", color: "var(--s-button-text)" }}>
           {ui.start}
         </button>
+      </div>
+    );
+  } else if (stage !== "done" && !middleDone && middleButtons.length > 0 && !(stage === "intro" && needsIntro)) {
+    // Middle page: every visible button, same size and style for every customer (no review gating).
+    const linkOf = (b: (typeof middleButtons)[number]) =>
+      b.kind === "google" ? survey.google.reviewUrl : b.kind === "whatsapp" ? whatsappLink(b.url) : b.kind === "custom" ? b.url : null;
+    const iconOf = { google: Star, survey: ClipboardList, whatsapp: MessageCircle, custom: ExternalLink };
+    body = (
+      <div className={card} style={{ background: "var(--s-card)" }}>
+        {txt(middle.text, L) && <p className="mb-5 text-center text-lg leading-relaxed font-semibold whitespace-pre-line">{txt(middle.text, L)}</p>}
+        <div className="space-y-3">
+          {middleButtons.map((b) => {
+            const Icon = iconOf[b.kind];
+            const inner = (
+              <>
+                <Icon className="size-5 shrink-0" />
+                <span className="flex-1 text-start">{txt(b.label, L)}</span>
+              </>
+            );
+            const cls = "flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-base font-semibold transition active:scale-[0.99]";
+            const style = { borderColor: "var(--s-primary)", color: "var(--s-primary)" };
+            if (b.kind === "survey")
+              return (
+                <button key={b.id} type="button" className={cls} style={style} onClick={() => { setMiddleDone(true); setStage("questions"); }}>
+                  {inner}
+                </button>
+              );
+            const href = linkOf(b);
+            return href ? (
+              <a key={b.id} href={href} target="_blank" rel="noopener noreferrer" className={cls} style={style}>
+                {inner}
+              </a>
+            ) : (
+              <span key={b.id} className={`${cls} opacity-50`} style={style}>
+                {inner}
+              </span>
+            );
+          })}
+        </div>
       </div>
     );
   } else if (stage === "done") {

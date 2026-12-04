@@ -572,7 +572,29 @@
     "consent": "Consent text",
     "consentHint": "Customers must agree to it before sending contact details.",
     "showNA": "Show “Not applicable”",
-    "weight": "Weight"
+    "weight": "Weight",
+    "middle": {
+      "title": "Middle page",
+      "hint": "Shows after a stand scan or link open, before the questions: a short welcome and buttons the customer picks from.",
+      "text": "Welcome text",
+      "buttons": "Buttons",
+      "oneVisible": "Show at least one button.",
+      "visible": "Show button",
+      "up": "Move up",
+      "down": "Move down",
+      "remove": "Remove button",
+      "kinds": {
+        "google": "Google Maps",
+        "survey": "Survey",
+        "whatsapp": "WhatsApp",
+        "custom": "Custom button"
+      },
+      "googleUses": "Opens the Google review link from the Settings tab.",
+      "googleMissing": "Add your Google review link in the Settings tab for this button to work.",
+      "surveyHint": "Starts the survey questions. A low score opens a complaint if you turned that on in Settings.",
+      "phonePlaceholder": "WhatsApp number with country code, e.g. 201001234567",
+      "addButton": "Add a custom button"
+    }
   },
   "responses": {
     "empty": "No responses yet",

@@ -137,6 +137,26 @@ describe("respondent flow", () => {
     expect(JSON.stringify(body.survey)).not.toContain("scorePercent");
   });
 
+  it("shows the Google survey's middle page once its Google link is set, and keeps it editable after launch", async () => {
+    const s = await createSurvey("GMB_STANDARD", "تقييم الزيارة");
+    const content = structuredClone(s.content);
+    expect(content.pages.middle.enabled).toBe(true);
+    const noLink = await call("POST", `/surveys/${s.id}/launch`);
+    expect(noLink.status).toBe(422);
+    expect((await noLink.json()).error.param).toBe("google.reviewUrl");
+    content.google.reviewUrl = "https://g.page/r/example/review";
+    await call("PUT", `/surveys/${s.id}`, { name: s.name, content });
+    const { shareCode } = await (await call("POST", `/surveys/${s.id}/launch`)).json();
+    // Labels, visibility and order are content, not structure: they change after launch.
+    content.pages.middle.buttons.reverse();
+    content.pages.middle.buttons[0].label.ar = "زر مخصص";
+    expect((await call("PUT", `/surveys/${s.id}`, { name: s.name, content })).status).toBe(200);
+    const body = await (await call("GET", `/p/${shareCode}`, undefined, "")).json();
+    expect(body.survey.pages.middle.enabled).toBe(true);
+    expect(body.survey.pages.middle.buttons.map((b: { kind: string }) => b.kind)).toEqual(["whatsapp", "survey", "google"]);
+    expect(body.survey.google.reviewUrl).toBe("https://g.page/r/example/review");
+  });
+
   it("scores on the server and stores the result", async () => {
     const { s, code, q } = await launched();
     const res = await call("POST", `/p/${code}/submit?source=qr`, { language: "ar", answers: { [q[0]!.id]: 4, [q[1]!.id]: 10, [q[2]!.id]: "ممتاز", junk: 1 }, score: 5 }, "");
